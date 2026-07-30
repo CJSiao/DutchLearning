@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waar is het? — 荷蘭語空間方位詞互動教材</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --delft:#1E3F66;
+    --delft-deep:#12283F;
+    --delft-light:#5A8FBF;
+    --porcelain:#F2F4F6;
+    --porcelain-warm:#EAEEF1;
+    --ochre:#C98A3E;
+    --ochre-light:#E8B368;
+    --ink:#16233A;
+    --line:#C9D3DC;
+    --good:#3F7D5C;
+    --bad:#B8503E;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--porcelain);
+    color:var(--ink);
+    font-family:'Inter','Noto Sans TC',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .tr{font-family:'Noto Sans TC','Inter',sans-serif;}
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk','Noto Sans TC',sans-serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  .speak-btn{
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+    width:23px;height:23px;border-radius:50%;border:1.5px solid var(--delft-light);
+    background:var(--white);color:var(--delft);cursor:pointer;padding:0;margin-left:7px;
+    vertical-align:middle;transition:all .15s ease;
+  }
+  .speak-btn:hover{background:var(--delft);border-color:var(--delft);color:var(--white);}
+  .speak-btn:active{transform:scale(0.92);}
+  .speak-btn svg{width:12px;height:12px;pointer-events:none;}
+  .speak-btn.playing{background:var(--ochre);border-color:var(--ochre);color:var(--white);}
+  .speak-btn-dark{border-color:#7FA0C0;color:#CBDCEE;background:transparent;}
+  .speak-btn-dark:hover{background:var(--ochre-light);border-color:var(--ochre-light);color:var(--delft-deep);}
+  .speak-btn-dark.playing{background:var(--ochre-light);border-color:var(--ochre-light);color:var(--delft-deep);}
+
+  header.hero{
+    background:linear-gradient(180deg,var(--delft) 0%, var(--delft-deep) 100%);
+    color:var(--white);
+    padding:56px 24px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .tile-pattern{
+    position:absolute; inset:0; opacity:0.10;
+    background-image:
+      linear-gradient(45deg, var(--white) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--white) 25%, transparent 25%);
+    background-size:40px 40px;
+    pointer-events:none;
+  }
+  .hero-inner{max-width:1040px;margin:0 auto;position:relative;z-index:1;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--ochre-light); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--ochre-light);display:inline-block;}
+  h1.hero-title{font-size:clamp(32px,5vw,52px);font-weight:700;margin:0 0 10px;}
+  .hero-sub{
+    font-size:16px;color:#CBDCEE;max-width:640px;line-height:1.6;margin:0 0 20px;
+  }
+
+  .lang-switch{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
+  .lang-btn{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;
+    padding:7px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.3);
+    background:transparent;color:#CBDCEE;cursor:pointer;transition:all .15s ease;
+  }
+  .lang-btn:hover{border-color:var(--ochre-light);color:var(--white);}
+  .lang-btn.active{background:var(--ochre-light);border-color:var(--ochre-light);color:var(--delft-deep);}
+
+  .room-wrap{
+    background:var(--delft-deep);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:4px;
+    padding:20px;
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:24px;
+    align-items:center;
+  }
+  @media(max-width:760px){.room-wrap{grid-template-columns:1fr;}}
+  .room-svg{width:100%;height:auto;display:block;}
+  .hotspot{cursor:pointer; transition:opacity .15s ease;}
+  .hotspot:hover{opacity:0.75;}
+  .hotspot.active-spot rect, .hotspot.active-spot circle, .hotspot.active-spot ellipse{
+    stroke:var(--ochre-light); stroke-width:2.5;
+  }
+  .room-caption{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:3px;
+    padding:20px;
+    min-height:150px;
+  }
+  .room-caption .hint{color:#9FB6CC;font-size:14px;}
+  .room-caption .nl-line{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;color:var(--ochre-light);margin:0 0 8px;}
+  .room-caption .zh-line{font-size:15px;color:#E4ECF3;}
+  .room-caption .prep-tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;
+    background:var(--ochre);color:var(--delft-deep);padding:2px 8px;border-radius:2px;margin-bottom:10px;font-weight:600;
+  }
+
+  nav.route{
+    position:sticky; top:0; z-index:50;
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    padding:0 24px;
+  }
+  .route-inner{
+    max-width:1040px;margin:0 auto;
+    display:flex; align-items:center; overflow-x:auto;
+    padding:14px 0 6px;
+    gap:0;
+  }
+  .stop{
+    display:flex; flex-direction:column; align-items:center;
+    min-width:96px; cursor:pointer; position:relative; flex-shrink:0;
+    background:none;border:none;font-family:inherit;
+    padding:0 4px;
+  }
+  .stop .dot{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--white); border:2.5px solid var(--line);
+    margin-bottom:8px; transition:all .2s ease; position:relative; z-index:2;
+  }
+  .stop .track{
+    position:absolute; top:8px; left:-50%; width:100%; height:2.5px;
+    background:var(--line); z-index:1;
+  }
+  .stop:first-child .track{display:none;}
+  .stop .label{font-size:11.5px;color:#5C6B7A;text-align:center;line-height:1.3;font-weight:500;}
+  .stop.active .dot{background:var(--ochre);border-color:var(--ochre);box-shadow:0 0 0 4px rgba(201,138,62,0.18);}
+  .stop.active .label{color:var(--delft);font-weight:700;}
+  .stop.done .dot{background:var(--delft-light);border-color:var(--delft-light);}
+  .stop.done .track, .stop.active .track{background:var(--delft-light);}
+
+  main{max-width:1040px;margin:0 auto;padding:40px 24px 100px;}
+  .unit{display:none;animation:fade .3s ease;}
+  .unit.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .unit-head{margin-bottom:28px;}
+  .unit-num{
+    font-family:'JetBrains Mono',monospace;color:var(--ochre);font-size:13px;font-weight:600;
+    letter-spacing:0.08em;
+  }
+  .unit-title{font-size:28px;font-weight:700;margin:6px 0 10px;color:var(--delft-deep);}
+  .unit-note{color:#4B5A6B;font-size:15px;line-height:1.7;max-width:680px;}
+
+  .grid-cards{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin:24px 0 36px;
+  }
+  .flip-card{
+    perspective:1000px; height:130px; cursor:pointer;
+  }
+  .flip-inner{
+    position:relative; width:100%; height:100%; text-align:left;
+    transition:transform .5s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:3px; padding:16px; display:flex; flex-direction:column; justify-content:center;
+    border:1px solid var(--line);
+  }
+  .flip-front{background:var(--white);}
+  .flip-front .nl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:var(--delft-deep);}
+  .flip-front .ctx{font-size:12.5px;color:#7A8896;margin-top:6px;}
+  .flip-back{
+    background:var(--delft); color:var(--white); transform:rotateY(180deg);
+  }
+  .flip-back .zh{font-size:17px;font-weight:700;margin-bottom:8px;}
+  .flip-back .ex-nl{font-size:13px;color:var(--ochre-light);font-family:'JetBrains Mono',monospace;}
+  .flip-back .ex-zh{font-size:12.5px;color:#CBDCEE;margin-top:3px;}
+  .flip-hint{position:absolute;bottom:8px;right:10px;font-size:10px;color:#AAB8C4;}
+  .flip-back .flip-hint{color:#7FA0C0;}
+
+  .note-box{
+    background:var(--porcelain-warm); border-left:3px solid var(--ochre);
+    padding:16px 18px; border-radius:0 3px 3px 0; margin:20px 0;
+  }
+  .note-box h4{margin:0 0 10px;font-size:14px;color:var(--delft-deep);}
+  .note-box ul{margin:0;padding-left:18px;font-size:14px;line-height:1.9;color:#3A4756;}
+  .note-box .mono{color:var(--delft);font-weight:600;}
+
+  .verb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0;}
+  .verb-card{background:var(--white);border:1px solid var(--line);border-radius:3px;padding:16px;}
+  .verb-card .vname{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--delft);font-size:18px;}
+  .verb-card .vuse{font-size:12.5px;color:#7A8896;margin:4px 0 10px;}
+  .verb-card .vex{font-size:13.5px;font-family:'JetBrains Mono',monospace;color:var(--ink);}
+
+  .cat-block{margin-bottom:22px;}
+  .cat-name{font-size:13px;font-weight:700;color:var(--ochre);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+  .place-tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .place-tag{
+    background:var(--white);border:1px solid var(--line);border-radius:20px;
+    padding:7px 14px;font-size:13.5px;display:inline-flex;align-items:center;
+  }
+  .place-tag .nl{font-weight:600;color:var(--delft-deep);}
+  .place-tag .zh{color:#6B7A89;margin-left:6px;}
+
+  .dialogue{max-width:520px;margin:20px 0;}
+  .bubble{
+    max-width:82%;padding:12px 16px;border-radius:14px;margin-bottom:10px;font-size:14.5px;line-height:1.6;
+  }
+  .bubble.a{background:var(--delft);color:var(--white);border-bottom-left-radius:2px;}
+  .bubble.b{background:var(--porcelain-warm);color:var(--ink);margin-left:auto;border-bottom-right-radius:2px;}
+  .bubble .who{font-family:'JetBrains Mono',monospace;font-size:10.5px;opacity:0.7;display:block;margin-bottom:4px;}
+  .bubble .tline{display:block;font-size:12.5px;margin-top:4px;opacity:0.85;}
+
+  .ex-block{
+    background:var(--white); border:1px solid var(--line); border-radius:4px; padding:22px 24px; margin:20px 0 30px;
+  }
+  .ex-title{font-size:13px;font-weight:700;color:var(--delft);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;}
+  .ex-instr{font-size:14px;color:#5C6B7A;margin-bottom:18px;}
+  .fill-row{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;font-size:15px;
+  }
+  .fill-row .qnum{font-family:'JetBrains Mono',monospace;color:var(--ochre);font-size:13px;width:18px;}
+  .fill-row input{
+    border:1.5px solid var(--line); border-radius:3px; padding:6px 10px; width:100px;
+    font-family:'JetBrains Mono',monospace; font-size:14px;
+  }
+  .fill-row input.correct{border-color:var(--good); background:#EDF6F0;}
+  .fill-row input.wrong{border-color:var(--bad); background:#FCEEEC;}
+  .fill-row .fb{font-size:13px;color:#7A8896;min-width:140px;}
+  .fill-row .fb.correct{color:var(--good);}
+  .fill-row .fb.wrong{color:var(--bad);}
+
+  .mc-row{margin-bottom:18px;}
+  .mc-q{font-size:15px;margin-bottom:8px;}
+  .mc-opts{display:flex;gap:8px;flex-wrap:wrap;}
+  .mc-btn{
+    border:1.5px solid var(--line); background:var(--white); border-radius:3px; padding:7px 14px;
+    font-family:'JetBrains Mono',monospace; font-size:13.5px; cursor:pointer; transition:all .15s ease;
+  }
+  .mc-btn:hover{border-color:var(--delft-light);}
+  .mc-btn.correct{background:#EDF6F0;border-color:var(--good);color:var(--good);font-weight:600;}
+  .mc-btn.wrong{background:#FCEEEC;border-color:var(--bad);color:var(--bad);}
+
+  .check-btn, .redo-btn{
+    background:var(--delft); color:var(--white); border:none; border-radius:3px;
+    padding:10px 20px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px;
+    cursor:pointer; margin-top:6px;
+  }
+  .check-btn:hover, .redo-btn:hover{background:var(--delft-deep);}
+  .redo-btn{background:transparent;color:var(--delft);border:1.5px solid var(--delft);margin-left:8px;}
+
+  .free-answer{
+    background:var(--porcelain-warm); border-radius:3px; padding:16px; font-family:'JetBrains Mono',monospace;
+    font-size:14px; color:var(--delft-deep); line-height:1.7;
+  }
+
+  .advice-toggle{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; color:var(--delft); font-size:14px;
+    margin-top:10px;
+  }
+  .advice-toggle .arrow{transition:transform .2s ease;}
+  .advice-toggle.open .arrow{transform:rotate(90deg);}
+  .advice-body{display:none; margin-top:14px;}
+  .advice-body.open{display:block;}
+  .advice-body ol{padding-left:20px;font-size:14px;line-height:1.9;color:#3A4756;}
+
+  footer{
+    background:var(--delft-deep); color:#B9CCDF; padding:30px 24px; text-align:center; font-size:13px;
+  }
+
+  .unit-nav{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);}
+  .unit-nav button{
+    background:none;border:none;font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--delft);
+    cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px;
+  }
+  .unit-nav button:disabled{color:#C9D3DC;cursor:default;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="tile-pattern"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">NEDERLANDSE RUIMTELIJKE VOORZETSELS</div>
+    <h1 class="hero-title">Waar is het?</h1>
+    <p class="hero-sub tr" id="heroSub"></p>
+
+    <div class="lang-switch" id="langSwitch">
+      <button class="lang-btn" data-lang="zh">中文</button>
+      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="de">Deutsch</button>
+    </div>
+
+    <div class="room-wrap">
+      <svg class="room-svg" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="230" width="420" height="70" fill="#0E2036"/>
+        <rect x="0" y="0" width="420" height="230" fill="#173456"/>
+        <rect x="300" y="30" width="90" height="80" fill="#2A5B8A" stroke="#5A8FBF" stroke-width="2"/>
+        <line x1="345" y1="30" x2="345" y2="110" stroke="#5A8FBF" stroke-width="2"/>
+        <line x1="300" y1="70" x2="390" y2="70" stroke="#5A8FBF" stroke-width="2"/>
+
+        <g class="hotspot" data-id="schilderij">
+          <rect x="40" y="30" width="60" height="44" fill="#3A6690" stroke="#0E2036" stroke-width="1.5"/>
+          <rect x="48" y="38" width="44" height="28" fill="#C98A3E" opacity="0.55"/>
+        </g>
+
+        <g class="hotspot" data-id="lamp">
+          <line x1="200" y1="0" x2="200" y2="55" stroke="#8FA9C2" stroke-width="2"/>
+          <path d="M180 55 L220 55 L210 80 L190 80 Z" fill="#E8B368"/>
+        </g>
+
+        <g class="hotspot" data-id="boek">
+          <rect x="150" y="170" width="110" height="10" fill="#0E2036"/>
+          <rect x="160" y="150" width="30" height="20" fill="#C98A3E"/>
+        </g>
+        <rect x="155" y="180" width="6" height="45" fill="#0E2036"/>
+        <rect x="245" y="180" width="6" height="45" fill="#0E2036"/>
+
+        <g class="hotspot" data-id="kat">
+          <rect x="60" y="190" width="45" height="8" fill="#2A5B8A"/>
+          <rect x="63" y="198" width="6" height="30" fill="#2A5B8A"/>
+          <rect x="97" y="198" width="6" height="30" fill="#2A5B8A"/>
+          <ellipse cx="82" cy="238" rx="16" ry="7" fill="#0E2036"/>
+        </g>
+
+        <g class="hotspot" data-id="sleutels">
+          <path d="M300 200 h50 v40 h-50 z" fill="#5A8FBF"/>
+          <path d="M312 200 q13 -20 26 0" fill="none" stroke="#5A8FBF" stroke-width="4"/>
+        </g>
+
+        <g class="hotspot" data-id="jas">
+          <line x1="380" y1="110" x2="380" y2="230" stroke="#8FA9C2" stroke-width="3"/>
+          <path d="M365 130 q15 -12 30 0 v55 q-15 8 -30 0 z" fill="#C98A3E"/>
+        </g>
+      </svg>
+
+      <div class="room-caption" id="roomCaption">
+        <div class="hint tr" id="roomHint"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="route" id="routeNav"></nav>
+
+<main id="unitsContainer"></main>
+
+<footer>
+  <div class="tr" id="footerText"></div>
+</footer>
+
+<script>
+let currentLang = 'zh';
+function t(obj){
+  if(obj==null) return '';
+  if(typeof obj === 'string') return obj;
+  return obj[currentLang] || obj.zh || obj.en || '';
+}
+
+const UI = {
+  heroSub:{
+    zh:'荷蘭語空間方位詞互動教材 — 點一下房間裡的物品,看看荷蘭語怎麼描述「它在哪裡」。看到 🔊 圖示就能點下去聽荷蘭語發音。',
+    en:'An interactive course on Dutch spatial vocabulary — click objects in the room to see how Dutch describes "where it is." Click the 🔊 icon to hear the Dutch pronunciation.',
+    de:'Ein interaktiver Kurs zu niederländischen Raumwörtern — klicke auf Gegenstände im Zimmer, um zu sehen, wie man auf Niederländisch beschreibt, „wo etwas ist". Klicke auf das 🔊-Symbol, um die niederländische Aussprache zu hören.'
+  },
+  roomHint:{
+    zh:'👆 點選房間裡的物品(畫、燈、書、貓、包包、外套)',
+    en:'👆 Click an object in the room (painting, lamp, book, cat, bag, coat)',
+    de:'👆 Klicke auf einen Gegenstand im Zimmer (Gemälde, Lampe, Buch, Katze, Tasche, Jacke)'
+  },
+  examplesTitle:{zh:'例句', en:'Example sentences', de:'Beispielsätze'},
+  compassTitle:{zh:'方位羅盤', en:'Compass directions', de:'Himmelsrichtungen'},
+  existTitle:{zh:'描述存在:Er is / Er zijn', en:'Expressing existence: Er is / Er zijn', de:'Existenz ausdrücken: Er is / Er zijn'},
+  exATitle:{zh:'練習 A', en:'Exercise A', de:'Übung A'},
+  exAInstr:{zh:'填空:請填入正確的介系詞', en:'Fill in the blank with the correct preposition', de:'Lückentext: die richtige Präposition einsetzen'},
+  exBTitle:{zh:'練習 B', en:'Exercise B', de:'Übung B'},
+  exBInstr:{zh:'選出正確的動詞(liggen / staan / zitten / hangen)', en:'Choose the correct verb (liggen / staan / zitten / hangen)', de:'Wähle das richtige Verb (liggen / staan / zitten / hangen)'},
+  exCTitle:{zh:'練習 C · 看圖說話', en:'Exercise C · Describe the picture', de:'Übung C · Bildbeschreibung'},
+  exCInstr:{zh:'請描述一個房間的配置,至少使用 5 個空間介系詞,例如:', en:'Describe the layout of a room using at least 5 spatial prepositions, for example:', de:'Beschreibe die Anordnung eines Zimmers mit mindestens 5 Raumpräpositionen, zum Beispiel:'},
+  exDTitle:{zh:'練習 D · 問路對話', en:'Exercise D · Asking for directions', de:'Übung D · Nach dem Weg fragen'},
+  exDInstr:{zh:'兩人一組,互相設計問路情境,使用單元4的方向詞彙', en:'In pairs, create your own asking-for-directions scenario using the direction vocabulary from Unit 4', de:'Entwerft zu zweit eine eigene Wegbeschreibungs-Situation mit dem Richtungswortschatz aus Einheit 4'},
+  checkBtn:{zh:'檢查答案', en:'Check answers', de:'Antworten prüfen'},
+  correctLabel:{zh:'✓ 正確', en:'✓ Correct', de:'✓ Richtig'},
+  wrongPrefix:{zh:'正解:', en:'Answer: ', de:'Lösung: '},
+  adviceToggle:{zh:'教學建議(給教師)', en:'Teaching tips (for instructors)', de:'Unterrichtstipps (für Lehrkräfte)'},
+  footer:{
+    zh:'荷蘭語空間方位詞教材 · 適合中文母語荷蘭語學習者 · 建議搭配教室實景與問路情境角色扮演使用',
+    en:'A Dutch spatial-vocabulary course · Best used alongside real classroom objects and role-play for asking directions',
+    de:'Ein Kurs zu niederländischen Raumwörtern · Am besten mit echten Gegenständen im Klassenraum und Rollenspielen zur Wegbeschreibung verwenden'
+  },
+  prevUnit:{zh:'← 上一單元', en:'← Previous', de:'← Zurück'},
+  nextUnit:{zh:'下一單元 →', en:'Next →', de:'Weiter →'},
+  flipHintFront:{zh:'點擊翻面 →', en:'Tap to flip →', de:'Zum Umdrehen tippen →'},
+  flipHintBack:{zh:'← 點擊翻回', en:'← Tap to flip back', de:'← Zurück tippen'},
+  ttsUnsupported:{zh:'您的瀏覽器不支援語音朗讀功能', en:'Your browser does not support text-to-speech', de:'Dein Browser unterstützt keine Sprachausgabe'}
+};
+
+const speakerSVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.47c1.23-.95 2-2.46 2-4.23z" opacity="0.85"/></svg>`;
+let nlVoice = null;
+function loadNLVoice(){
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  nlVoice = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('nl')) || null;
+}
+if('speechSynthesis' in window){
+  loadNLVoice();
+  window.speechSynthesis.onvoiceschanged = loadNLVoice;
+}
+function speakNL(text, btnEl){
+  if(!('speechSynthesis' in window)){
+    alert(t(UI.ttsUnsupported));
+    return;
+  }
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.speak-btn.playing').forEach(b=>b.classList.remove('playing'));
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'nl-NL';
+  utter.rate = 0.82;
+  if(nlVoice) utter.voice = nlVoice;
+  if(btnEl){
+    btnEl.classList.add('playing');
+    utter.onend = ()=>btnEl.classList.remove('playing');
+    utter.onerror = ()=>btnEl.classList.remove('playing');
+  }
+  window.speechSynthesis.speak(utter);
+}
+function speakBtn(text, dark){
+  const esc = text.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  return `<button class="speak-btn${dark?' speak-btn-dark':''}" onclick="event.stopPropagation(); speakNL('${esc}', this);" title="Uitspraak">${speakerSVG}</button>`;
+}
+
+const roomData = {
+  schilderij:{tag:'aan', nl:'Het schilderij hangt aan de muur.', text:{zh:'畫掛在牆上。', en:'The painting hangs on the wall.', de:'Das Gemälde hängt an der Wand.'}},
+  lamp:{tag:'boven', nl:'De lamp hangt boven de tafel.', text:{zh:'燈掛在桌子上方。', en:'The lamp hangs above the table.', de:'Die Lampe hängt über dem Tisch.'}},
+  boek:{tag:'op', nl:'Het boek ligt op de tafel.', text:{zh:'書在桌上。', en:'The book is on the table.', de:'Das Buch liegt auf dem Tisch.'}},
+  kat:{tag:'onder', nl:'De kat ligt onder de stoel.', text:{zh:'貓在椅子下面。', en:'The cat is lying under the chair.', de:'Die Katze liegt unter dem Stuhl.'}},
+  sleutels:{tag:'in', nl:'De sleutels zitten in de tas.', text:{zh:'鑰匙在包包裡。', en:'The keys are in the bag.', de:'Die Schlüssel sind in der Tasche.'}},
+  jas:{tag:'aan', nl:'De jas hangt aan de kapstok.', text:{zh:'外套掛在衣架上。', en:'The coat hangs on the coat rack.', de:'Die Jacke hängt an der Garderobe.'}}
+};
+
+const units = [
+{
+  id:1, label:{zh:'基本介系詞',en:'Basic prepositions',de:'Grundpräpositionen'},
+  title:{zh:'基本空間介系詞',en:'Basic spatial prepositions',de:'Grundlegende Raumpräpositionen'}, subtitle:'Basisvoorzetsels',
+  note:{
+    zh:'荷蘭語中最重要也最容易混淆的三個字是 <span class="mono">in / op / aan</span>,都可對應中文的「在」,但用法不同。點下方卡片翻面看例句。',
+    en:'The three most important — and most confusable — words in Dutch are <span class="mono">in / op / aan</span>. All three can translate as "in/on/at," but they are used differently. Tap the cards below to flip and see examples.',
+    de:'Die drei wichtigsten und zugleich verwirrendsten Wörter im Niederländischen sind <span class="mono">in / op / aan</span>. Alle drei entsprechen ungefähr „in/auf/an", werden aber unterschiedlich verwendet. Tippe auf die Karten, um Beispiele zu sehen.'
+  },
+  vocab:[
+    {nl:'in', ctx:{zh:'三維空間、封閉容器、房間、城市',en:'3D space, enclosed containers, rooms, cities',de:'dreidimensionaler Raum, geschlossene Behälter, Zimmer, Städte'}, zh:{zh:'在…裡面',en:'in, inside',de:'in, drinnen'}, ex_nl:'Het boek ligt in de tas.', ex_zh:{zh:'書在包包裡',en:'The book is in the bag.',de:'Das Buch liegt in der Tasche.'}},
+    {nl:'op', ctx:{zh:'平面、表面接觸、街道、樓層',en:'flat surfaces, surface contact, streets, floors',de:'flache Oberflächen, Oberflächenkontakt, Straßen, Stockwerke'}, zh:{zh:'在…上面',en:'on, on top of',de:'auf'}, ex_nl:'De kop staat op de tafel.', ex_zh:{zh:'杯子在桌上',en:'The cup is on the table.',de:'Die Tasse steht auf dem Tisch.'}},
+    {nl:'aan', ctx:{zh:'牆邊、河邊、桌邊(依附感)',en:'a wall, a riverbank, a table edge (attachment)',de:'an der Wand, am Fluss, am Tisch (Anbringung)'}, zh:{zh:'在…(邊、依附)',en:'at, on (attached to)',de:'an'}, ex_nl:'Het schilderij hangt aan de muur.', ex_zh:{zh:'畫掛在牆上',en:'The painting hangs on the wall.',de:'Das Gemälde hängt an der Wand.'}},
+    {nl:'bij', ctx:{zh:'靠近某人事物,不一定接觸',en:'near someone/something, not necessarily touching',de:'in der Nähe von etwas, nicht unbedingt in Berührung'}, zh:{zh:'在…附近',en:'near, by',de:'bei, in der Nähe von'}, ex_nl:'Ik sta bij het raam.', ex_zh:{zh:'我站在窗戶旁',en:'I am standing by the window.',de:'Ich stehe am Fenster.'}},
+    {nl:'onder', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…下面',en:'under, below',de:'unter'}, ex_nl:'De kat ligt onder de stoel.', ex_zh:{zh:'貓在椅子下',en:'The cat is under the chair.',de:'Die Katze liegt unter dem Stuhl.'}},
+    {nl:'boven', ctx:{zh:'樓上、上空,不接觸',en:'upstairs, overhead, without touching',de:'oben, darüber, ohne Berührung'}, zh:{zh:'在…上方',en:'above, over',de:'über'}, ex_nl:'De lamp hangt boven de tafel.', ex_zh:{zh:'燈掛在桌子上方',en:'The lamp hangs above the table.',de:'Die Lampe hängt über dem Tisch.'}},
+    {nl:'bovenop / onderop', ctx:{zh:'強調堆疊最頂/最底',en:'emphasizes the very top/bottom of a stack',de:'betont das Oberste/Unterste eines Stapels'}, zh:{zh:'最頂/最底',en:'right on top / at the very bottom',de:'ganz oben / ganz unten'}, ex_nl:'Het ligt bovenop de stapel.', ex_zh:{zh:'它在那疊東西最上面',en:"It's on top of the pile.",de:'Es liegt oben auf dem Stapel.'}}
+  ],
+  pitfalls:{
+    title:{zh:'小提醒:in vs op 的常見陷阱',en:'Watch out: common in vs. op traps',de:'Achtung: typische Fallen bei in vs. op'},
+    items:[
+      {nl:'op straat', zh:{zh:'在街上(不是 in straat)',en:'on the street (not "in straat")',de:'auf der Straße (nicht „in straat")'}},
+      {nl:'in de bus', zh:{zh:'在公車/火車上(封閉空間用 in)',en:'on the bus/train (enclosed space uses in)',de:'im Bus/Zug (geschlossener Raum verwendet in)'}},
+      {nl:'op de foto', zh:{zh:'在照片裡(視為表面)',en:'in the photo (treated as a surface)',de:'auf dem Foto (als Fläche behandelt)'}},
+      {nl:'op tv', zh:{zh:'在電視上',en:'on TV',de:'im Fernsehen'}},
+      {nl:'op de eerste verdieping', zh:{zh:'在二樓(歐洲樓層算法)',en:'on the first floor (European floor-numbering, one level above ground)',de:'im ersten Stock (europäische Zählweise, eine Etage über dem Erdgeschoss)'}}
+    ]
+  }
+},
+{
+  id:2, label:{zh:'相對位置',en:'Relative position',de:'Relative Lage'},
+  title:{zh:'相對位置詞',en:'Relative position words',de:'Wörter für relative Lage'}, subtitle:'Relatieve positie',
+  note:{zh:'描述兩個地點或物品之間的相對關係。',en:'Describes the relative relationship between two places or objects.',de:'Beschreibt die relative Beziehung zwischen zwei Orten oder Gegenständen.'},
+  vocab:[
+    {nl:'naast', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…旁邊',en:'beside, next to',de:'neben'}, ex_nl:'De supermarkt is naast de bank.', ex_zh:{zh:'超市在銀行旁邊',en:'The supermarket is next to the bank.',de:'Der Supermarkt ist neben der Bank.'}},
+    {nl:'tussen', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…之間',en:'between',de:'zwischen'}, ex_nl:'De school ligt tussen de kerk en het park.', ex_zh:{zh:'學校在教堂與公園之間',en:'The school is between the church and the park.',de:'Die Schule liegt zwischen der Kirche und dem Park.'}},
+    {nl:'tegenover', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…對面',en:'opposite, across from',de:'gegenüber'}, ex_nl:'Het station is tegenover het hotel.', ex_zh:{zh:'車站在飯店對面',en:'The station is opposite the hotel.',de:'Der Bahnhof liegt gegenüber dem Hotel.'}},
+    {nl:'achter', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…後面',en:'behind',de:'hinter'}, ex_nl:'De tuin is achter het huis.', ex_zh:{zh:'花園在房子後面',en:'The garden is behind the house.',de:'Der Garten ist hinter dem Haus.'}},
+    {nl:'voor', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…前面',en:'in front of',de:'vor'}, ex_nl:'De auto staat voor de deur.', ex_zh:{zh:'車停在門前',en:'The car is parked in front of the door.',de:'Das Auto steht vor der Tür.'}},
+    {nl:'rond / om', ctx:{zh:'圍繞著',en:'surrounding',de:'umgebend'}, zh:{zh:'圍繞',en:'around',de:'um... herum'}, ex_nl:'De kinderen staan rond de tafel.', ex_zh:{zh:'孩子們圍著桌子站著',en:'The children are standing around the table.',de:'Die Kinder stehen um den Tisch herum.'}},
+    {nl:'midden in / midden op', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'正中間',en:'right in the middle of',de:'genau in der Mitte von'}, ex_nl:'Het standbeeld staat midden op het plein.', ex_zh:{zh:'雕像立在廣場正中央',en:'The statue stands in the middle of the square.',de:'Die Statue steht mitten auf dem Platz.'}}
+  ]
+},
+{
+  id:3, label:{zh:'遠近距離',en:'Distance',de:'Entfernung'},
+  title:{zh:'這裡/那裡與遠近',en:'Here, there, and distance',de:'Hier, dort und Entfernung'}, subtitle:'Hier, daar, afstand',
+  note:{zh:'',en:'',de:''},
+  vocab:[
+    {nl:'hier', ctx:{zh:'',en:'',de:''}, zh:{zh:'這裡',en:'here',de:'hier'}},
+    {nl:'daar', ctx:{zh:'',en:'',de:''}, zh:{zh:'那裡',en:'there',de:'dort'}},
+    {nl:'ergens', ctx:{zh:'',en:'',de:''}, zh:{zh:'某處',en:'somewhere',de:'irgendwo'}},
+    {nl:'nergens', ctx:{zh:'',en:'',de:''}, zh:{zh:'沒有任何地方',en:'nowhere',de:'nirgendwo'}},
+    {nl:'overal', ctx:{zh:'',en:'',de:''}, zh:{zh:'到處',en:'everywhere',de:'überall'}},
+    {nl:'dichtbij', ctx:{zh:'',en:'',de:''}, zh:{zh:'靠近',en:'close, nearby',de:'in der Nähe, nah'}},
+    {nl:'ver (weg)', ctx:{zh:'',en:'',de:''}, zh:{zh:'遠',en:'far (away)',de:'weit (weg)'}},
+    {nl:'binnen', ctx:{zh:'室內',en:'indoors',de:'drinnen'}, zh:{zh:'在裡面',en:'inside',de:'drinnen'}},
+    {nl:'buiten', ctx:{zh:'室外',en:'outdoors',de:'draußen'}, zh:{zh:'在外面',en:'outside',de:'draußen'}},
+    {nl:'beneden', ctx:{zh:'',en:'',de:''}, zh:{zh:'在樓下',en:'downstairs',de:'unten'}},
+    {nl:'boven', ctx:{zh:'',en:'',de:''}, zh:{zh:'在樓上',en:'upstairs',de:'oben'}},
+    {nl:'links', ctx:{zh:'',en:'',de:''}, zh:{zh:'左邊',en:'left',de:'links'}},
+    {nl:'rechts', ctx:{zh:'',en:'',de:''}, zh:{zh:'右邊',en:'right',de:'rechts'}},
+    {nl:'midden', ctx:{zh:'',en:'',de:''}, zh:{zh:'中間',en:'middle',de:'Mitte'}}
+  ],
+  extraExamples:[
+    {nl:'Kom je hier of moet ik daarheen komen?', zh:{zh:'你來這裡還是我要去那裡?',en:'Are you coming here, or should I go there?',de:'Kommst du hierher, oder soll ich dorthin kommen?'}},
+    {nl:'Het is hier heel dichtbij.', zh:{zh:'這裡離得很近',en:"It's very close by here.",de:'Es ist hier ganz in der Nähe.'}},
+    {nl:'De kinderen spelen buiten.', zh:{zh:'孩子們在外面玩',en:'The children are playing outside.',de:'Die Kinder spielen draußen.'}}
+  ]
+},
+{
+  id:4, label:{zh:'方向移動',en:'Direction & movement',de:'Richtung & Bewegung'},
+  title:{zh:'方向與移動動詞',en:'Direction and movement',de:'Richtung und Bewegungsverben'}, subtitle:'Richting en beweging',
+  note:{
+    zh:'移動的方向常用 <span class="mono">naar</span>(去/朝向)與 <span class="mono">van</span>(從),搭配動詞如 gaan, komen, lopen, rijden。',
+    en:'Movement direction commonly uses <span class="mono">naar</span> (to/towards) and <span class="mono">van</span> (from), together with verbs like gaan, komen, lopen, rijden.',
+    de:'Bewegungsrichtung wird oft mit <span class="mono">naar</span> (zu/nach) und <span class="mono">van</span> (von) ausgedrückt, zusammen mit Verben wie gaan, komen, lopen, rijden.'
+  },
+  vocab:[
+    {nl:'naar', ctx:{zh:'',en:'',de:''}, zh:{zh:'往、去',en:'to, towards',de:'nach, zu'}, ex_nl:'Ik ga naar school.', ex_zh:{zh:'我去上學',en:"I'm going to school.",de:'Ich gehe zur Schule.'}},
+    {nl:'van...naar...', ctx:{zh:'',en:'',de:''}, zh:{zh:'從…到…',en:'from...to...',de:'von...nach...'}, ex_nl:'Van hier naar het station is tien minuten.', ex_zh:{zh:'從這裡到車站要十分鐘',en:"It's ten minutes from here to the station.",de:'Von hier zum Bahnhof sind es zehn Minuten.'}},
+    {nl:'door', ctx:{zh:'',en:'',de:''}, zh:{zh:'穿過',en:'through',de:'durch'}, ex_nl:'We lopen door het park.', ex_zh:{zh:'我們穿過公園走',en:'We walk through the park.',de:'Wir gehen durch den Park.'}},
+    {nl:'langs', ctx:{zh:'',en:'',de:''}, zh:{zh:'沿著、經過',en:'along, past',de:'entlang, vorbei an'}, ex_nl:'De weg loopt langs de rivier.', ex_zh:{zh:'這條路沿著河流延伸',en:'The road runs along the river.',de:'Die Straße verläuft entlang des Flusses.'}},
+    {nl:'richting', ctx:{zh:'',en:'',de:''}, zh:{zh:'朝…方向',en:'towards, in the direction of',de:'Richtung'}, ex_nl:'Rij richting het centrum.', ex_zh:{zh:'朝市中心方向開',en:'Drive towards the city centre.',de:'Fahr Richtung Zentrum.'}},
+    {nl:'rechtdoor', ctx:{zh:'',en:'',de:''}, zh:{zh:'直走',en:'straight ahead',de:'geradeaus'}, ex_nl:'Ga rechtdoor en sla dan linksaf.', ex_zh:{zh:'直走然後左轉',en:'Go straight ahead, then turn left.',de:'Geh geradeaus und biege dann links ab.'}},
+    {nl:'linksaf / rechtsaf slaan', ctx:{zh:'',en:'',de:''}, zh:{zh:'左轉/右轉',en:'to turn left/right',de:'links/rechts abbiegen'}, ex_nl:'Sla bij het licht rechtsaf.', ex_zh:{zh:'在紅綠燈右轉',en:'Turn right at the traffic light.',de:'Bieg an der Ampel rechts ab.'}},
+    {nl:'oversteken', ctx:{zh:'',en:'',de:''}, zh:{zh:'過馬路',en:'to cross (the street)',de:'überqueren'}, ex_nl:'Steek hier over.', ex_zh:{zh:'在這裡過馬路',en:'Cross here.',de:'Überquere hier die Straße.'}}
+  ],
+  compass:{items:[['noord',{zh:'北',en:'north',de:'Nord'}],['zuid',{zh:'南',en:'south',de:'Süd'}],['oost',{zh:'東',en:'east',de:'Ost'}],['west',{zh:'西',en:'west',de:'West'}]], ex_nl:'Het ligt ten noorden van de stad.', ex_zh:{zh:'它位於城市以北',en:"It's located north of the city.",de:'Es liegt nördlich der Stadt.'}}
+},
+{
+  id:5, label:{zh:'場所名詞',en:'Places',de:'Orte'},
+  title:{zh:'場所名詞',en:'Places and spaces',de:'Orte und Räume'}, subtitle:'Plaatsen en ruimtes',
+  note:{zh:'',en:'',de:''},
+  categories:[
+    {name:{zh:'房屋內部',en:'Inside the house',de:'Im Haus'}, items:[
+      ['de woonkamer',{zh:'客廳',en:'living room',de:'Wohnzimmer'}],
+      ['de slaapkamer',{zh:'臥室',en:'bedroom',de:'Schlafzimmer'}],
+      ['de keuken',{zh:'廚房',en:'kitchen',de:'Küche'}],
+      ['de badkamer',{zh:'浴室',en:'bathroom',de:'Badezimmer'}],
+      ['de zolder',{zh:'閣樓',en:'attic',de:'Dachboden'}],
+      ['de kelder',{zh:'地下室',en:'basement, cellar',de:'Keller'}],
+      ['de gang',{zh:'走廊',en:'hallway',de:'Flur'}],
+      ['de tuin',{zh:'花園',en:'garden',de:'Garten'}]
+    ]},
+    {name:{zh:'城市中',en:'In the city',de:'In der Stadt'}, items:[
+      ['de straat',{zh:'街道',en:'street',de:'Straße'}],
+      ['het plein',{zh:'廣場',en:'square',de:'Platz'}],
+      ['de winkel',{zh:'商店',en:'shop',de:'Geschäft'}],
+      ['het station',{zh:'車站',en:'station',de:'Bahnhof'}],
+      ['de brug',{zh:'橋',en:'bridge',de:'Brücke'}],
+      ['de hoek',{zh:'轉角',en:'corner',de:'Ecke'}],
+      ['het gebouw',{zh:'建築物',en:'building',de:'Gebäude'}]
+    ]}
+  ],
+  exampleSentence:{nl:'Mijn kamer ligt boven de keuken, naast de badkamer.', zh:{zh:'我的房間在廚房上方,浴室旁邊',en:'My room is above the kitchen, next to the bathroom.',de:'Mein Zimmer liegt über der Küche, neben dem Badezimmer.'}}
+},
+{
+  id:6, label:{zh:'核心句型',en:'Key patterns',de:'Kernsätze'},
+  title:{zh:'核心句型',en:'Key sentence patterns',de:'Wichtige Satzmuster'}, subtitle:'Kernzinnen',
+  note:{zh:'',en:'',de:''},
+  verbs:[
+    {name:'liggen', use:{zh:'躺/平放',en:'lying down, flat',de:'liegend, flach'}, hint:{zh:'書、地毯、躺著的人',en:'books, rugs, people lying down',de:'Bücher, Teppiche, liegende Personen'}, ex:'Het boek ligt op tafel.'},
+    {name:'staan', use:{zh:'站立',en:'standing, upright',de:'stehend, aufrecht'}, hint:{zh:'瓶子、家具、站著的人',en:'bottles, furniture, standing people',de:'Flaschen, Möbel, stehende Personen'}, ex:'De fles staat in de kast.'},
+    {name:'zitten', use:{zh:'在裡面/坐',en:'contained inside / sitting',de:'enthalten in etwas / sitzend'}, hint:{zh:'錢在錢包裡、坐著的人',en:'money in a wallet, seated people',de:'Geld in einer Geldbörse, sitzende Personen'}, ex:'Het geld zit in mijn portemonnee.'},
+    {name:'hangen', use:{zh:'懸掛',en:'hanging',de:'hängend'}, hint:{zh:'畫、燈',en:'paintings, lamps',de:'Gemälde, Lampen'}, ex:'De jas hangt aan de kapstok.'}
+  ],
+  existSentences:[
+    {nl:'Er is een park in de buurt.', zh:{zh:'附近有個公園',en:'There is a park nearby.',de:'In der Nähe gibt es einen Park.'}},
+    {nl:'Er zijn twee scholen in dit dorp.', zh:{zh:'這個村子裡有兩所學校',en:'There are two schools in this village.',de:'In diesem Dorf gibt es zwei Schulen.'}}
+  ]
+},
+{
+  id:7, label:{zh:'綜合練習',en:'Practice',de:'Übungen'},
+  title:{zh:'綜合練習',en:'Practice exercises',de:'Übungen'}, subtitle:'Oefeningen',
+  note:{zh:'',en:'',de:''},
+  fillBlank:[
+    {q:'Het schilderij hangt ___ de muur.', a:['aan']},
+    {q:'De kat slaapt ___ het bed.', a:['onder','op']},
+    {q:'De supermarkt is ___ de bakker en de bank.', a:['tussen']},
+    {q:'Mijn huis staat ___ de rivier.', a:['aan']},
+    {q:'Wij wonen ___ Rotterdam.', a:['in']}
+  ],
+  mc:[
+    {q:'De lamp ___ boven de tafel.', opts:['hangt','ligt','staat'], a:'hangt'},
+    {q:'Mijn sleutels ___ in mijn tas.', opts:['hangen','zitten','staan'], a:'zitten'},
+    {q:'De krant ___ op de bank.', opts:['ligt','hangt','zit'], a:'ligt'},
+    {q:'De fles wijn ___ in de koelkast.', opts:['ligt','staat','hangt'], a:'staat'}
+  ],
+  freeExample:'In mijn kamer staat een bureau naast het raam. Boven het bureau hangt een lamp. Onder het bed liggen mijn schoenen...',
+  dialogue:[
+    {who:'A', text:'Pardon, waar is het station?', tr:{zh:'不好意思,請問車站在哪裡?',en:'Excuse me, where is the station?',de:'Entschuldigung, wo ist der Bahnhof?'}},
+    {who:'B', text:'Ga rechtdoor, sla bij de kerk linksaf, en het station is tegenover de bank.', tr:{zh:'直走,在教堂左轉,車站就在銀行對面。',en:'Go straight ahead, turn left at the church, and the station is opposite the bank.',de:'Geh geradeaus, bieg bei der Kirche links ab, und der Bahnhof liegt gegenüber der Bank.'}}
+  ],
+  advice:[
+    {zh:'先教 in/op/aan 的核心區別,這是荷蘭語學習者最常出錯的地方,建議搭配實物或教室空間直接示範。', en:'Start with the core in/op/aan distinction — the most common mistake for Dutch learners. Demonstrate with real objects or the classroom itself.', de:'Beginne mit dem Kernunterschied zwischen in/op/aan – dem häufigsten Fehler bei Niederländisch-Lernenden. Zeige es an echten Gegenständen oder im Klassenraum.'},
+    {zh:'liggen/staan/zitten/hangen 系統是荷蘭語空間描述的獨特之處(中文沒有對應區分),需要額外時間反覆練習與圖片配對。', en:'The liggen/staan/zitten/hangen system is unique to Dutch spatial description and has no direct equivalent, so it needs extra practice time with picture-matching.', de:'Das System liggen/staan/zitten/hangen ist eine Besonderheit der niederländischen Raumbeschreibung und braucht zusätzliche Übungszeit mit Bildzuordnung.'},
+    {zh:'使用教室實景作為教具:讓學生描述書包、桌椅、窗戶的相對位置。', en:'Use the classroom itself as a teaching aid: have students describe the relative position of bags, desks, chairs, and windows.', de:'Nutze den Klassenraum selbst als Anschauungsmaterial: Lass Studierende die relative Lage von Taschen, Tischen, Stühlen und Fenstern beschreiben.'},
+    {zh:'進階可加入地圖與問路情境,結合單元4、5、6 做角色扮演。', en:'For advanced practice, add maps and asking-for-directions scenarios, combining Units 4, 5, and 6 in role-play.', de:'Für Fortgeschrittene: Karten und Wegbeschreibungs-Situationen hinzufügen, Einheiten 4, 5, 6 im Rollenspiel kombinieren.'},
+    {zh:'建議搭配聽力材料(如荷蘭語問路對話錄音)加強真實情境理解。', en:'Recommend pairing with listening material (e.g. recordings of Dutch direction-asking dialogues) to reinforce real-world comprehension.', de:'Empfehlenswert: Hörmaterial (z. B. Aufnahmen von Wegbeschreibungen) zur Vertiefung des Verständnisses einsetzen.'}
+  ]
+}
+];
+
+document.querySelectorAll('.hotspot').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.hotspot').forEach(h=>h.classList.remove('active-spot'));
+    el.classList.add('active-spot');
+    renderRoomCaption(el.dataset.id);
+  });
+});
+function renderRoomCaption(id){
+  const d = roomData[id];
+  document.getElementById('roomCaption').innerHTML = `
+    <div class="prep-tag">${d.tag}</div>
+    <div class="nl-line mono">${d.nl}${speakBtn(d.nl, true)}</div>
+    <div class="zh-line tr">${t(d.text)}</div>`;
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    currentLang = btn.dataset.lang;
+    document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    refreshStaticText();
+    renderAll(current);
+    const activeHotspot = document.querySelector('.hotspot.active-spot');
+    if(activeHotspot) renderRoomCaption(activeHotspot.dataset.id);
+  });
+});
+function refreshStaticText(){
+  document.getElementById('heroSub').innerHTML = t(UI.heroSub);
+  const roomHintEl = document.getElementById('roomHint');
+  if(roomHintEl) roomHintEl.innerHTML = t(UI.roomHint);
+  document.getElementById('footerText').innerHTML = t(UI.footer);
+  document.documentElement.lang = currentLang==='zh' ? 'zh-Hant' : currentLang;
+}
+
+function renderNav(){
+  const nav = document.getElementById('routeNav');
+  nav.innerHTML = '';
+  const routeInner = document.createElement('div');
+  routeInner.className = 'route-inner';
+  units.forEach(u=>{
+    const btn = document.createElement('button');
+    btn.className = 'stop';
+    btn.dataset.unit = u.id;
+    btn.innerHTML = `<div class="track"></div><div class="dot"></div><div class="label tr">${u.id}. ${t(u.label)}</div>`;
+    btn.addEventListener('click',()=>showUnit(u.id));
+    routeInner.appendChild(btn);
+  });
+  nav.appendChild(routeInner);
+  document.querySelectorAll('.stop').forEach(s=>{
+    const sid = parseInt(s.dataset.unit);
+    s.classList.remove('active','done');
+    if(sid===current) s.classList.add('active');
+    else if(sid<current) s.classList.add('done');
+  });
+}
+
+const container = document.getElementById('unitsContainer');
+
+function vocabGrid(vocab){
+  if(!vocab) return '';
+  return `<div class="grid-cards">${vocab.map(v=>`
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="nl">${v.nl}${speakBtn(v.nl.split(' / ')[0].split('...')[0])}</div>
+          <div class="ctx tr">${t(v.ctx)}</div>
+          <div class="flip-hint tr">${t(UI.flipHintFront)}</div>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="zh tr">${t(v.zh)}</div>
+          ${v.ex_nl?`<div class="ex-nl">${v.ex_nl}${speakBtn(v.ex_nl,true)}</div><div class="ex-zh tr">${t(v.ex_zh)}</div>`:''}
+          <div class="flip-hint tr">${t(UI.flipHintBack)}</div>
+        </div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function renderAll(activeId){
+  container.innerHTML = '';
+  units.forEach(u=>{
+    const sec = document.createElement('section');
+    sec.className = 'unit';
+    sec.id = 'unit-'+u.id;
+
+    let html = `<div class="unit-head">
+      <div class="unit-num mono">EENHEID ${String(u.id).padStart(2,'0')}</div>
+      <h2 class="unit-title tr">${t(u.title)} <span style="font-weight:400;color:#8CA0B4;font-size:16px;">${u.subtitle}</span></h2>
+      ${t(u.note)?`<p class="unit-note tr">${t(u.note)}</p>`:''}
+    </div>`;
+
+    if(u.vocab) html += vocabGrid(u.vocab);
+
+    if(u.pitfalls){
+      html += `<div class="note-box"><h4 class="tr">${t(u.pitfalls.title)}</h4><ul class="tr">${u.pitfalls.items.map(i=>`<li><span class="mono">${i.nl}</span>${speakBtn(i.nl)} — ${t(i.zh)}</li>`).join('')}</ul></div>`;
+    }
+
+    if(u.extraExamples){
+      html += `<div class="note-box"><h4 class="tr">${t(UI.examplesTitle)}</h4><ul class="tr">${u.extraExamples.map(e=>`<li><span class="mono" style="color:var(--delft);">${e.nl}</span>${speakBtn(e.nl)} — ${t(e.zh)}</li>`).join('')}</ul></div>`;
+    }
+
+    if(u.compass){
+      html += `<div class="note-box"><h4 class="tr">${t(UI.compassTitle)}</h4>
+        <div style="display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap;">
+        ${u.compass.items.map(c=>`<div><span class="mono" style="font-weight:700;color:var(--delft);">${c[0]}</span>${speakBtn(c[0])} <span class="tr">${t(c[1])}</span></div>`).join('')}
+        </div>
+        <div class="tr"><span class="mono" style="color:var(--delft);">${u.compass.ex_nl}</span>${speakBtn(u.compass.ex_nl)} — ${t(u.compass.ex_zh)}</div>
+      </div>`;
+    }
+
+    if(u.categories){
+      u.categories.forEach(cat=>{
+        html += `<div class="cat-block"><div class="cat-name tr">${t(cat.name)}</div><div class="place-tags">
+          ${cat.items.map(it=>`<div class="place-tag"><span class="nl">${it[0]}</span>${speakBtn(it[0])}<span class="zh tr">${t(it[1])}</span></div>`).join('')}
+        </div></div>`;
+      });
+      if(u.exampleSentence){
+        html += `<div class="note-box"><div class="mono" style="color:var(--delft);font-size:15px;">${u.exampleSentence.nl}${speakBtn(u.exampleSentence.nl)}</div><div class="tr" style="margin-top:6px;">${t(u.exampleSentence.zh)}</div></div>`;
+      }
+    }
+
+    if(u.verbs){
+      html += `<div class="verb-grid">${u.verbs.map(v=>`
+        <div class="verb-card">
+          <div class="vname">${v.name}${speakBtn(v.name)}</div>
+          <div class="vuse tr">${t(v.use)} · ${t(v.hint)}</div>
+          <div class="vex">${v.ex}${speakBtn(v.ex)}</div>
+        </div>`).join('')}</div>`;
+    }
+
+    if(u.existSentences){
+      html += `<div class="note-box"><h4 class="tr">${t(UI.existTitle)}</h4><ul class="tr">
+        ${u.existSentences.map(e=>`<li><span class="mono" style="color:var(--delft);">${e.nl}</span>${speakBtn(e.nl)} — ${t(e.zh)}</li>`).join('')}
+      </ul></div>`;
+    }
+
+    if(u.fillBlank){
+      html += `<div class="ex-block">
+        <div class="ex-title tr">${t(UI.exATitle)}</div>
+        <div class="ex-instr tr">${t(UI.exAInstr)}</div>
+        <div id="fillBlankArea">
+        ${u.fillBlank.map((f,i)=>`
+          <div class="fill-row">
+            <span class="qnum">${i+1}</span>
+            <span class="mono">${f.q.replace('___','<input type="text" data-i="'+i+'" data-ans="'+f.a.join(',')+'" />')}</span>
+            <span class="fb" id="fb-${i}"></span>
+          </div>`).join('')}
+        </div>
+        <button class="check-btn tr" onclick="checkFill()">${t(UI.checkBtn)}</button>
+      </div>`;
+    }
+
+    if(u.mc){
+      html += `<div class="ex-block">
+        <div class="ex-title tr">${t(UI.exBTitle)}</div>
+        <div class="ex-instr tr">${t(UI.exBInstr)}</div>
+        ${u.mc.map((m,i)=>`
+          <div class="mc-row">
+            <div class="mc-q mono">${i+1}. ${m.q}</div>
+            <div class="mc-opts">
+            ${m.opts.map(o=>`<button class="mc-btn" onclick="checkMC(this,'${o}','${m.a}')">${o}</button>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>`;
+    }
+
+    if(u.freeExample){
+      html += `<div class="ex-block">
+        <div class="ex-title tr">${t(UI.exCTitle)}</div>
+        <div class="ex-instr tr">${t(UI.exCInstr)}</div>
+        <div class="free-answer">${u.freeExample}${speakBtn(u.freeExample)}</div>
+      </div>`;
+    }
+
+    if(u.dialogue){
+      html += `<div class="ex-block">
+        <div class="ex-title tr">${t(UI.exDTitle)}</div>
+        <div class="ex-instr tr">${t(UI.exDInstr)}</div>
+        <div class="dialogue">
+          ${u.dialogue.map(d=>`<div class="bubble ${d.who.toLowerCase()}"><span class="who">${d.who}</span>${d.text}${speakBtn(d.text, d.who==='A')}<span class="tline tr">${t(d.tr)}</span></div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    if(u.advice){
+      html += `<div style="margin-top:10px;">
+        <div class="advice-toggle tr" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+          <span class="arrow">▶</span> ${t(UI.adviceToggle)}
+        </div>
+        <div class="advice-body">
+          <ol class="tr">${u.advice.map(a=>`<li>${t(a)}</li>`).join('')}</ol>
+        </div>
+      </div>`;
+    }
+
+    html += `<div class="unit-nav">
+      <button class="tr" onclick="stepUnit(-1)" ${u.id===1?'disabled':''}>${t(UI.prevUnit)}</button>
+      <button class="tr" onclick="stepUnit(1)" ${u.id===units.length?'disabled':''}>${t(UI.nextUnit)}</button>
+    </div>`;
+
+    sec.innerHTML = html;
+    container.appendChild(sec);
+  });
+  const el = document.getElementById('unit-'+activeId);
+  if(el) el.classList.add('active');
+}
+
+let current = 1;
+function showUnit(id){
+  current = id;
+  document.querySelectorAll('.unit').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('unit-'+id);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.stop').forEach(s=>{
+    const sid = parseInt(s.dataset.unit);
+    s.classList.remove('active','done');
+    if(sid===id) s.classList.add('active');
+    else if(sid<id) s.classList.add('done');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function stepUnit(dir){
+  const next = current+dir;
+  if(next>=1 && next<=units.length) showUnit(next);
+}
+
+function checkFill(){
+  document.querySelectorAll('#fillBlankArea input').forEach(inp=>{
+    const val = inp.value.trim().toLowerCase();
+    const answers = inp.dataset.ans.split(',').map(a=>a.trim().toLowerCase());
+    const i = inp.dataset.i;
+    const fb = document.getElementById('fb-'+i);
+    if(answers.includes(val)){
+      inp.classList.add('correct'); inp.classList.remove('wrong');
+      fb.textContent = t(UI.correctLabel); fb.className='fb correct';
+    }else{
+      inp.classList.add('wrong'); inp.classList.remove('correct');
+      fb.textContent = t(UI.wrongPrefix)+inp.dataset.ans; fb.className='fb wrong';
+    }
+  });
+}
+function checkMC(btn,chosen,correct){
+  const siblings = btn.parentElement.querySelectorAll('.mc-btn');
+  siblings.forEach(b=>{b.classList.remove('correct','wrong'); b.disabled=true;});
+  siblings.forEach(b=>{ if(b.textContent===correct) b.classList.add('correct'); });
+  if(chosen!==correct) btn.classList.add('wrong');
+}
+
+document.querySelector('.lang-btn[data-lang="zh"]').classList.add('active');
+refreshStaticText();
+renderNav();
+renderAll(current);
+document.querySelector('.hotspot[data-id="boek"]').classList.add('active-spot');
+renderRoomCaption('boek');
+</script>
+</body>
+</html>
