@@ -87,6 +87,17 @@
   .lang-btn:hover{border-color:var(--ochre-light);color:var(--white);}
   .lang-btn.active{background:var(--ochre-light);border-color:var(--ochre-light);color:var(--delft-deep);}
 
+  .voice-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:28px;min-height:20px;}
+  .voice-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:#9FB6CC;}
+  .voice-select{
+    background:rgba(255,255,255,0.08);color:var(--white);
+    border:1.5px solid rgba(255,255,255,0.3);border-radius:4px;
+    padding:5px 10px;font-size:12.5px;font-family:'JetBrains Mono',monospace;
+    max-width:280px;
+  }
+  .voice-select option{color:var(--ink);}
+  .voice-warn{font-size:12.5px;color:var(--ochre-light);max-width:640px;line-height:1.6;}
+
   .room-wrap{
     background:var(--delft-deep);
     border:1px solid rgba(255,255,255,0.15);
@@ -308,6 +319,8 @@
       <button class="lang-btn" data-lang="de">Deutsch</button>
     </div>
 
+    <div class="voice-picker" id="voicePickerWrap"></div>
+
     <div class="room-wrap">
       <svg class="room-svg" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="230" width="420" height="70" fill="#0E2036"/>
@@ -409,19 +422,65 @@ const UI = {
   nextUnit:{zh:'下一單元 →', en:'Next →', de:'Weiter →'},
   flipHintFront:{zh:'點擊翻面 →', en:'Tap to flip →', de:'Zum Umdrehen tippen →'},
   flipHintBack:{zh:'← 點擊翻回', en:'← Tap to flip back', de:'← Zurück tippen'},
-  ttsUnsupported:{zh:'您的瀏覽器不支援語音朗讀功能', en:'Your browser does not support text-to-speech', de:'Dein Browser unterstützt keine Sprachausgabe'}
+  ttsUnsupported:{zh:'您的瀏覽器不支援語音朗讀功能', en:'Your browser does not support text-to-speech', de:'Dein Browser unterstützt keine Sprachausgabe'},
+  voiceLabel:{zh:'發音語音', en:'Voice', de:'Stimme'},
+  voiceNone:{zh:'⚠️ 找不到荷蘭語語音包,將嘗試以預設語音發音(效果有限)。建議使用 Chrome 桌面版並在系統設定中安裝荷蘭語語音包以獲得道地發音。', en:'⚠️ No Dutch voice found on this device — falling back to a default voice (limited accuracy). For authentic pronunciation, try Chrome on desktop and install a Dutch voice pack in your system settings.', de:'⚠️ Keine niederländische Stimme gefunden — es wird auf eine Standardstimme zurückgegriffen (eingeschränkte Genauigkeit). Für authentische Aussprache: Chrome auf dem Desktop verwenden und ein niederländisches Sprachpaket in den Systemeinstellungen installieren.'},
+  voiceFound:{zh:'已使用荷蘭語語音', en:'Using Dutch voice', de:'Verwendete niederländische Stimme'}
 };
 
 const speakerSVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.47c1.23-.95 2-2.46 2-4.23z" opacity="0.85"/></svg>`;
+
+/* Voice quality scoring: prefer native Netherlands Dutch, then Belgian Dutch,
+   then any Dutch; prefer cloud/network voices (usually higher-fidelity neural
+   voices such as Google's) over local/offline synthesis; nudge known
+   high-quality engines (Google / Natural / Online / Neural) higher. */
+let nlVoices = [];
 let nlVoice = null;
+function scoreVoice(v){
+  const lang = (v.lang||'').toLowerCase();
+  let score = 0;
+  if(lang === 'nl-nl') score += 100;
+  else if(lang.startsWith('nl-be')) score += 80;
+  else if(lang.startsWith('nl')) score += 60;
+  else return -1;
+  if(v.localService === false) score += 25;
+  if(/google/i.test(v.name)) score += 20;
+  if(/natural|online|neural/i.test(v.name)) score += 15;
+  return score;
+}
 function loadNLVoice(){
   const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  nlVoice = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('nl')) || null;
+  nlVoices = voices
+    .map(v=>({v, s:scoreVoice(v)}))
+    .filter(x=>x.s >= 0)
+    .sort((a,b)=>b.s-a.s)
+    .map(x=>x.v);
+  if(!nlVoice || !nlVoices.includes(nlVoice)){
+    nlVoice = nlVoices[0] || null;
+  }
+  renderVoicePicker();
 }
 if('speechSynthesis' in window){
   loadNLVoice();
   window.speechSynthesis.onvoiceschanged = loadNLVoice;
 }
+
+function renderVoicePicker(){
+  const wrap = document.getElementById('voicePickerWrap');
+  if(!wrap) return;
+  if(nlVoices.length === 0){
+    wrap.innerHTML = `<div class="voice-warn tr">${t(UI.voiceNone)}</div>`;
+    return;
+  }
+  const opts = nlVoices.map(v=>`<option value="${v.voiceURI}"${v===nlVoice?' selected':''}>${v.name} (${v.lang})</option>`).join('');
+  wrap.innerHTML = `
+    <label class="voice-label tr" for="voiceSelect">🔊 ${t(UI.voiceLabel)}</label>
+    <select id="voiceSelect" class="voice-select">${opts}</select>`;
+  document.getElementById('voiceSelect').addEventListener('change', (e)=>{
+    nlVoice = nlVoices.find(v=>v.voiceURI === e.target.value) || nlVoice;
+  });
+}
+
 function speakNL(text, btnEl){
   if(!('speechSynthesis' in window)){
     alert(t(UI.ttsUnsupported));
@@ -430,8 +489,9 @@ function speakNL(text, btnEl){
   window.speechSynthesis.cancel();
   document.querySelectorAll('.speak-btn.playing').forEach(b=>b.classList.remove('playing'));
   const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'nl-NL';
-  utter.rate = 0.82;
+  utter.lang = nlVoice ? nlVoice.lang : 'nl-NL';
+  utter.rate = 0.85;
+  utter.pitch = 1.0;
   if(nlVoice) utter.voice = nlVoice;
   if(btnEl){
     btnEl.classList.add('playing');
@@ -648,6 +708,7 @@ function refreshStaticText(){
   if(roomHintEl) roomHintEl.innerHTML = t(UI.roomHint);
   document.getElementById('footerText').innerHTML = t(UI.footer);
   document.documentElement.lang = currentLang==='zh' ? 'zh-Hant' : currentLang;
+  renderVoicePicker();
 }
 
 function renderNav(){
