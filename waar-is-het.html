@@ -281,6 +281,28 @@
     font-size:14px; color:var(--delft-deep); line-height:1.7;
   }
 
+  .shape-row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:18px;}
+  .shape-item{
+    display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;
+    padding:14px;border:1.5px solid var(--line);border-radius:4px;transition:all .15s ease;
+    background:var(--white);
+  }
+  .shape-item:hover{border-color:var(--delft-light);}
+  .shape-item.selected{border-color:var(--ochre);background:var(--porcelain-warm);}
+  .shape-under{font-size:12px;color:var(--delft);}
+  .shape-caption{
+    background:var(--porcelain-warm);border-radius:3px;padding:16px;min-height:60px;
+  }
+  .shape-caption .hint{color:#8CA0B4;font-size:14px;}
+  .nl-line-light{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--delft);margin-bottom:6px;}
+  .zh-line-light{font-size:14px;color:#3A4756;}
+
+  .comp-table{display:flex;flex-direction:column;gap:8px;}
+  .comp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;}
+  .comp-word{font-weight:600;color:var(--delft);}
+  .comp-arrow{color:#AAB8C4;}
+  .comp-zh{color:#5C6B7A;margin-left:6px;}
+
   .advice-toggle{
     display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none;
     font-family:'Space Grotesk',sans-serif; font-weight:600; color:var(--delft); font-size:14px;
@@ -425,7 +447,14 @@ const UI = {
   ttsUnsupported:{zh:'您的瀏覽器不支援語音朗讀功能', en:'Your browser does not support text-to-speech', de:'Dein Browser unterstützt keine Sprachausgabe'},
   voiceLabel:{zh:'發音語音', en:'Voice', de:'Stimme'},
   voiceNone:{zh:'⚠️ 找不到荷蘭語語音包,將嘗試以預設語音發音(效果有限)。建議使用 Chrome 桌面版並在系統設定中安裝荷蘭語語音包以獲得道地發音。', en:'⚠️ No Dutch voice found on this device — falling back to a default voice (limited accuracy). For authentic pronunciation, try Chrome on desktop and install a Dutch voice pack in your system settings.', de:'⚠️ Keine niederländische Stimme gefunden — es wird auf eine Standardstimme zurückgegriffen (eingeschränkte Genauigkeit). Für authentische Aussprache: Chrome auf dem Desktop verwenden und ein niederländisches Sprachpaket in den Systemeinstellungen installieren.'},
-  voiceFound:{zh:'已使用荷蘭語語音', en:'Using Dutch voice', de:'Verwendete niederländische Stimme'}
+  voiceFound:{zh:'已使用荷蘭語語音', en:'Using Dutch voice', de:'Verwendete niederländische Stimme'},
+  regionNL:{zh:'荷蘭',en:'Netherlands',de:'Niederlande'},
+  regionBE:{zh:'比利時',en:'Belgium',de:'Belgien'},
+  shapeWidgetTitle:{zh:'互動練習 · 形狀小卡', en:'Interactive · Shape cards', de:'Interaktiv · Formkarten'},
+  shapeWidgetInstr:{zh:'點選下方形狀,看看荷蘭語怎麼描述它,並留意形容詞字尾 -e 的有無', en:'Click a shape below to see how Dutch describes it — notice whether the adjective takes an -e ending', de:'Klicke auf eine Form unten, um zu sehen, wie sie auf Niederländisch beschrieben wird — achte auf die Endung -e beim Adjektiv'},
+  shapeWidgetHint:{zh:'👆 點選一個形狀', en:'👆 Click a shape', de:'👆 Klicke auf eine Form'},
+  grammarTitle:{zh:'文法重點:形容詞字尾 -e 規則', en:'Grammar focus: the adjective -e ending rule', de:'Grammatikschwerpunkt: die Adjektivendung -e'},
+  comparativeTitle:{zh:'比較級與最高級', en:'Comparative and superlative', de:'Komparativ und Superlativ'}
 };
 
 const speakerSVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.47c1.23-.95 2-2.46 2-4.23z" opacity="0.85"/></svg>`;
@@ -472,7 +501,11 @@ function renderVoicePicker(){
     wrap.innerHTML = `<div class="voice-warn tr">${t(UI.voiceNone)}</div>`;
     return;
   }
-  const opts = nlVoices.map(v=>`<option value="${v.voiceURI}"${v===nlVoice?' selected':''}>${v.name} (${v.lang})</option>`).join('');
+  const opts = nlVoices.map(v=>{
+    const lang = (v.lang||'').toLowerCase();
+    const region = lang.startsWith('nl-be') ? t(UI.regionBE) : (lang.startsWith('nl-nl') ? t(UI.regionNL) : v.lang);
+    return `<option value="${v.voiceURI}"${v===nlVoice?' selected':''}>${v.name} — ${region}</option>`;
+  }).join('');
   wrap.innerHTML = `
     <label class="voice-label tr" for="voiceSelect">🔊 ${t(UI.voiceLabel)}</label>
     <select id="voiceSelect" class="voice-select">${opts}</select>`;
@@ -515,166 +548,4580 @@ const roomData = {
 };
 
 const units = [
-{
-  id:1, label:{zh:'基本介系詞',en:'Basic prepositions',de:'Grundpräpositionen'},
-  title:{zh:'基本空間介系詞',en:'Basic spatial prepositions',de:'Grundlegende Raumpräpositionen'}, subtitle:'Basisvoorzetsels',
-  note:{
-    zh:'荷蘭語中最重要也最容易混淆的三個字是 <span class="mono">in / op / aan</span>,都可對應中文的「在」,但用法不同。點下方卡片翻面看例句。',
-    en:'The three most important — and most confusable — words in Dutch are <span class="mono">in / op / aan</span>. All three can translate as "in/on/at," but they are used differently. Tap the cards below to flip and see examples.',
-    de:'Die drei wichtigsten und zugleich verwirrendsten Wörter im Niederländischen sind <span class="mono">in / op / aan</span>. Alle drei entsprechen ungefähr „in/auf/an", werden aber unterschiedlich verwendet. Tippe auf die Karten, um Beispiele zu sehen.'
+  {
+    "id": 1,
+    "label": {
+      "zh": "基本介系詞",
+      "en": "Basic prepositions",
+      "de": "Grundpräpositionen"
+    },
+    "title": {
+      "zh": "基本空間介系詞",
+      "en": "Basic spatial prepositions",
+      "de": "Grundlegende Raumpräpositionen"
+    },
+    "subtitle": "Basisvoorzetsels",
+    "note": {
+      "zh": "荷蘭語中最重要也最容易混淆的三個字是 <span class=\"mono\">in / op / aan</span>,都可對應中文的「在」,但用法不同。點下方卡片翻面看例句。",
+      "en": "The three most important — and most confusable — words in Dutch are <span class=\"mono\">in / op / aan</span>. All three can translate as \"in/on/at,\" but they are used differently. Tap the cards below to flip and see examples.",
+      "de": "Die drei wichtigsten und zugleich verwirrendsten Wörter im Niederländischen sind <span class=\"mono\">in / op / aan</span>. Alle drei entsprechen ungefähr „in/auf/an\", werden aber unterschiedlich verwendet. Tippe auf die Karten, um Beispiele zu sehen."
+    },
+    "vocab": [
+      {
+        "nl": "in",
+        "ctx": {
+          "zh": "三維空間、封閉容器、房間、城市",
+          "en": "3D space, enclosed containers, rooms, cities",
+          "de": "dreidimensionaler Raum, geschlossene Behälter, Zimmer, Städte"
+        },
+        "zh": {
+          "zh": "在…裡面",
+          "en": "in, inside",
+          "de": "in, drinnen"
+        },
+        "ex_nl": "Het boek ligt in de tas.",
+        "ex_zh": {
+          "zh": "書在包包裡",
+          "en": "The book is in the bag.",
+          "de": "Das Buch liegt in der Tasche."
+        }
+      },
+      {
+        "nl": "op",
+        "ctx": {
+          "zh": "平面、表面接觸、街道、樓層",
+          "en": "flat surfaces, surface contact, streets, floors",
+          "de": "flache Oberflächen, Oberflächenkontakt, Straßen, Stockwerke"
+        },
+        "zh": {
+          "zh": "在…上面",
+          "en": "on, on top of",
+          "de": "auf"
+        },
+        "ex_nl": "De kop staat op de tafel.",
+        "ex_zh": {
+          "zh": "杯子在桌上",
+          "en": "The cup is on the table.",
+          "de": "Die Tasse steht auf dem Tisch."
+        }
+      },
+      {
+        "nl": "aan",
+        "ctx": {
+          "zh": "牆邊、河邊、桌邊(依附感)",
+          "en": "a wall, a riverbank, a table edge (attachment)",
+          "de": "an der Wand, am Fluss, am Tisch (Anbringung)"
+        },
+        "zh": {
+          "zh": "在…(邊、依附)",
+          "en": "at, on (attached to)",
+          "de": "an"
+        },
+        "ex_nl": "Het schilderij hangt aan de muur.",
+        "ex_zh": {
+          "zh": "畫掛在牆上",
+          "en": "The painting hangs on the wall.",
+          "de": "Das Gemälde hängt an der Wand."
+        }
+      },
+      {
+        "nl": "bij",
+        "ctx": {
+          "zh": "靠近某人事物,不一定接觸",
+          "en": "near someone/something, not necessarily touching",
+          "de": "in der Nähe von etwas, nicht unbedingt in Berührung"
+        },
+        "zh": {
+          "zh": "在…附近",
+          "en": "near, by",
+          "de": "bei, in der Nähe von"
+        },
+        "ex_nl": "Ik sta bij het raam.",
+        "ex_zh": {
+          "zh": "我站在窗戶旁",
+          "en": "I am standing by the window.",
+          "de": "Ich stehe am Fenster."
+        }
+      },
+      {
+        "nl": "onder",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "在…下面",
+          "en": "under, below",
+          "de": "unter"
+        },
+        "ex_nl": "De kat ligt onder de stoel.",
+        "ex_zh": {
+          "zh": "貓在椅子下",
+          "en": "The cat is under the chair.",
+          "de": "Die Katze liegt unter dem Stuhl."
+        }
+      },
+      {
+        "nl": "boven",
+        "ctx": {
+          "zh": "樓上、上空,不接觸",
+          "en": "upstairs, overhead, without touching",
+          "de": "oben, darüber, ohne Berührung"
+        },
+        "zh": {
+          "zh": "在…上方",
+          "en": "above, over",
+          "de": "über"
+        },
+        "ex_nl": "De lamp hangt boven de tafel.",
+        "ex_zh": {
+          "zh": "燈掛在桌子上方",
+          "en": "The lamp hangs above the table.",
+          "de": "Die Lampe hängt über dem Tisch."
+        }
+      },
+      {
+        "nl": "bovenop / onderop",
+        "ctx": {
+          "zh": "強調堆疊最頂/最底",
+          "en": "emphasizes the very top/bottom of a stack",
+          "de": "betont das Oberste/Unterste eines Stapels"
+        },
+        "zh": {
+          "zh": "最頂/最底",
+          "en": "right on top / at the very bottom",
+          "de": "ganz oben / ganz unten"
+        },
+        "ex_nl": "Het ligt bovenop de stapel.",
+        "ex_zh": {
+          "zh": "它在那疊東西最上面",
+          "en": "It's on top of the pile.",
+          "de": "Es liegt oben auf dem Stapel."
+        }
+      }
+    ],
+    "pitfalls": {
+      "title": {
+        "zh": "小提醒:in vs op 的常見陷阱",
+        "en": "Watch out: common in vs. op traps",
+        "de": "Achtung: typische Fallen bei in vs. op"
+      },
+      "items": [
+        {
+          "nl": "op straat",
+          "zh": {
+            "zh": "在街上(不是 in straat)",
+            "en": "on the street (not \"in straat\")",
+            "de": "auf der Straße (nicht „in straat\")"
+          }
+        },
+        {
+          "nl": "in de bus",
+          "zh": {
+            "zh": "在公車/火車上(封閉空間用 in)",
+            "en": "on the bus/train (enclosed space uses in)",
+            "de": "im Bus/Zug (geschlossener Raum verwendet in)"
+          }
+        },
+        {
+          "nl": "op de foto",
+          "zh": {
+            "zh": "在照片裡(視為表面)",
+            "en": "in the photo (treated as a surface)",
+            "de": "auf dem Foto (als Fläche behandelt)"
+          }
+        },
+        {
+          "nl": "op tv",
+          "zh": {
+            "zh": "在電視上",
+            "en": "on TV",
+            "de": "im Fernsehen"
+          }
+        },
+        {
+          "nl": "op de eerste verdieping",
+          "zh": {
+            "zh": "在二樓(歐洲樓層算法)",
+            "en": "on the first floor (European floor-numbering, one level above ground)",
+            "de": "im ersten Stock (europäische Zählweise, eine Etage über dem Erdgeschoss)"
+          }
+        }
+      ]
+    }
   },
-  vocab:[
-    {nl:'in', ctx:{zh:'三維空間、封閉容器、房間、城市',en:'3D space, enclosed containers, rooms, cities',de:'dreidimensionaler Raum, geschlossene Behälter, Zimmer, Städte'}, zh:{zh:'在…裡面',en:'in, inside',de:'in, drinnen'}, ex_nl:'Het boek ligt in de tas.', ex_zh:{zh:'書在包包裡',en:'The book is in the bag.',de:'Das Buch liegt in der Tasche.'}},
-    {nl:'op', ctx:{zh:'平面、表面接觸、街道、樓層',en:'flat surfaces, surface contact, streets, floors',de:'flache Oberflächen, Oberflächenkontakt, Straßen, Stockwerke'}, zh:{zh:'在…上面',en:'on, on top of',de:'auf'}, ex_nl:'De kop staat op de tafel.', ex_zh:{zh:'杯子在桌上',en:'The cup is on the table.',de:'Die Tasse steht auf dem Tisch.'}},
-    {nl:'aan', ctx:{zh:'牆邊、河邊、桌邊(依附感)',en:'a wall, a riverbank, a table edge (attachment)',de:'an der Wand, am Fluss, am Tisch (Anbringung)'}, zh:{zh:'在…(邊、依附)',en:'at, on (attached to)',de:'an'}, ex_nl:'Het schilderij hangt aan de muur.', ex_zh:{zh:'畫掛在牆上',en:'The painting hangs on the wall.',de:'Das Gemälde hängt an der Wand.'}},
-    {nl:'bij', ctx:{zh:'靠近某人事物,不一定接觸',en:'near someone/something, not necessarily touching',de:'in der Nähe von etwas, nicht unbedingt in Berührung'}, zh:{zh:'在…附近',en:'near, by',de:'bei, in der Nähe von'}, ex_nl:'Ik sta bij het raam.', ex_zh:{zh:'我站在窗戶旁',en:'I am standing by the window.',de:'Ich stehe am Fenster.'}},
-    {nl:'onder', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…下面',en:'under, below',de:'unter'}, ex_nl:'De kat ligt onder de stoel.', ex_zh:{zh:'貓在椅子下',en:'The cat is under the chair.',de:'Die Katze liegt unter dem Stuhl.'}},
-    {nl:'boven', ctx:{zh:'樓上、上空,不接觸',en:'upstairs, overhead, without touching',de:'oben, darüber, ohne Berührung'}, zh:{zh:'在…上方',en:'above, over',de:'über'}, ex_nl:'De lamp hangt boven de tafel.', ex_zh:{zh:'燈掛在桌子上方',en:'The lamp hangs above the table.',de:'Die Lampe hängt über dem Tisch.'}},
-    {nl:'bovenop / onderop', ctx:{zh:'強調堆疊最頂/最底',en:'emphasizes the very top/bottom of a stack',de:'betont das Oberste/Unterste eines Stapels'}, zh:{zh:'最頂/最底',en:'right on top / at the very bottom',de:'ganz oben / ganz unten'}, ex_nl:'Het ligt bovenop de stapel.', ex_zh:{zh:'它在那疊東西最上面',en:"It's on top of the pile.",de:'Es liegt oben auf dem Stapel.'}}
-  ],
-  pitfalls:{
-    title:{zh:'小提醒:in vs op 的常見陷阱',en:'Watch out: common in vs. op traps',de:'Achtung: typische Fallen bei in vs. op'},
-    items:[
-      {nl:'op straat', zh:{zh:'在街上(不是 in straat)',en:'on the street (not "in straat")',de:'auf der Straße (nicht „in straat")'}},
-      {nl:'in de bus', zh:{zh:'在公車/火車上(封閉空間用 in)',en:'on the bus/train (enclosed space uses in)',de:'im Bus/Zug (geschlossener Raum verwendet in)'}},
-      {nl:'op de foto', zh:{zh:'在照片裡(視為表面)',en:'in the photo (treated as a surface)',de:'auf dem Foto (als Fläche behandelt)'}},
-      {nl:'op tv', zh:{zh:'在電視上',en:'on TV',de:'im Fernsehen'}},
-      {nl:'op de eerste verdieping', zh:{zh:'在二樓(歐洲樓層算法)',en:'on the first floor (European floor-numbering, one level above ground)',de:'im ersten Stock (europäische Zählweise, eine Etage über dem Erdgeschoss)'}}
+  {
+    "id": 2,
+    "label": {
+      "zh": "相對位置",
+      "en": "Relative position",
+      "de": "Relative Lage"
+    },
+    "title": {
+      "zh": "相對位置詞",
+      "en": "Relative position words",
+      "de": "Wörter für relative Lage"
+    },
+    "subtitle": "Relatieve positie",
+    "note": {
+      "zh": "描述兩個地點或物品之間的相對關係。",
+      "en": "Describes the relative relationship between two places or objects.",
+      "de": "Beschreibt die relative Beziehung zwischen zwei Orten oder Gegenständen."
+    },
+    "vocab": [
+      {
+        "nl": "naast",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "在…旁邊",
+          "en": "beside, next to",
+          "de": "neben"
+        },
+        "ex_nl": "De supermarkt is naast de bank.",
+        "ex_zh": {
+          "zh": "超市在銀行旁邊",
+          "en": "The supermarket is next to the bank.",
+          "de": "Der Supermarkt ist neben der Bank."
+        }
+      },
+      {
+        "nl": "tussen",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "在…之間",
+          "en": "between",
+          "de": "zwischen"
+        },
+        "ex_nl": "De school ligt tussen de kerk en het park.",
+        "ex_zh": {
+          "zh": "學校在教堂與公園之間",
+          "en": "The school is between the church and the park.",
+          "de": "Die Schule liegt zwischen der Kirche und dem Park."
+        }
+      },
+      {
+        "nl": "tegenover",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "在…對面",
+          "en": "opposite, across from",
+          "de": "gegenüber"
+        },
+        "ex_nl": "Het station is tegenover het hotel.",
+        "ex_zh": {
+          "zh": "車站在飯店對面",
+          "en": "The station is opposite the hotel.",
+          "de": "Der Bahnhof liegt gegenüber dem Hotel."
+        }
+      },
+      {
+        "nl": "achter",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "在…後面",
+          "en": "behind",
+          "de": "hinter"
+        },
+        "ex_nl": "De tuin is achter het huis.",
+        "ex_zh": {
+          "zh": "花園在房子後面",
+          "en": "The garden is behind the house.",
+          "de": "Der Garten ist hinter dem Haus."
+        }
+      },
+      {
+        "nl": "voor",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "在…前面",
+          "en": "in front of",
+          "de": "vor"
+        },
+        "ex_nl": "De auto staat voor de deur.",
+        "ex_zh": {
+          "zh": "車停在門前",
+          "en": "The car is parked in front of the door.",
+          "de": "Das Auto steht vor der Tür."
+        }
+      },
+      {
+        "nl": "rond / om",
+        "ctx": {
+          "zh": "圍繞著",
+          "en": "surrounding",
+          "de": "umgebend"
+        },
+        "zh": {
+          "zh": "圍繞",
+          "en": "around",
+          "de": "um... herum"
+        },
+        "ex_nl": "De kinderen staan rond de tafel.",
+        "ex_zh": {
+          "zh": "孩子們圍著桌子站著",
+          "en": "The children are standing around the table.",
+          "de": "Die Kinder stehen um den Tisch herum."
+        }
+      },
+      {
+        "nl": "midden in / midden op",
+        "ctx": {
+          "zh": "—",
+          "en": "—",
+          "de": "—"
+        },
+        "zh": {
+          "zh": "正中間",
+          "en": "right in the middle of",
+          "de": "genau in der Mitte von"
+        },
+        "ex_nl": "Het standbeeld staat midden op het plein.",
+        "ex_zh": {
+          "zh": "雕像立在廣場正中央",
+          "en": "The statue stands in the middle of the square.",
+          "de": "Die Statue steht mitten auf dem Platz."
+        }
+      }
     ]
-  }
-},
-{
-  id:2, label:{zh:'相對位置',en:'Relative position',de:'Relative Lage'},
-  title:{zh:'相對位置詞',en:'Relative position words',de:'Wörter für relative Lage'}, subtitle:'Relatieve positie',
-  note:{zh:'描述兩個地點或物品之間的相對關係。',en:'Describes the relative relationship between two places or objects.',de:'Beschreibt die relative Beziehung zwischen zwei Orten oder Gegenständen.'},
-  vocab:[
-    {nl:'naast', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…旁邊',en:'beside, next to',de:'neben'}, ex_nl:'De supermarkt is naast de bank.', ex_zh:{zh:'超市在銀行旁邊',en:'The supermarket is next to the bank.',de:'Der Supermarkt ist neben der Bank.'}},
-    {nl:'tussen', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…之間',en:'between',de:'zwischen'}, ex_nl:'De school ligt tussen de kerk en het park.', ex_zh:{zh:'學校在教堂與公園之間',en:'The school is between the church and the park.',de:'Die Schule liegt zwischen der Kirche und dem Park.'}},
-    {nl:'tegenover', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…對面',en:'opposite, across from',de:'gegenüber'}, ex_nl:'Het station is tegenover het hotel.', ex_zh:{zh:'車站在飯店對面',en:'The station is opposite the hotel.',de:'Der Bahnhof liegt gegenüber dem Hotel.'}},
-    {nl:'achter', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…後面',en:'behind',de:'hinter'}, ex_nl:'De tuin is achter het huis.', ex_zh:{zh:'花園在房子後面',en:'The garden is behind the house.',de:'Der Garten ist hinter dem Haus.'}},
-    {nl:'voor', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'在…前面',en:'in front of',de:'vor'}, ex_nl:'De auto staat voor de deur.', ex_zh:{zh:'車停在門前',en:'The car is parked in front of the door.',de:'Das Auto steht vor der Tür.'}},
-    {nl:'rond / om', ctx:{zh:'圍繞著',en:'surrounding',de:'umgebend'}, zh:{zh:'圍繞',en:'around',de:'um... herum'}, ex_nl:'De kinderen staan rond de tafel.', ex_zh:{zh:'孩子們圍著桌子站著',en:'The children are standing around the table.',de:'Die Kinder stehen um den Tisch herum.'}},
-    {nl:'midden in / midden op', ctx:{zh:'—',en:'—',de:'—'}, zh:{zh:'正中間',en:'right in the middle of',de:'genau in der Mitte von'}, ex_nl:'Het standbeeld staat midden op het plein.', ex_zh:{zh:'雕像立在廣場正中央',en:'The statue stands in the middle of the square.',de:'Die Statue steht mitten auf dem Platz.'}}
-  ]
-},
-{
-  id:3, label:{zh:'遠近距離',en:'Distance',de:'Entfernung'},
-  title:{zh:'這裡/那裡與遠近',en:'Here, there, and distance',de:'Hier, dort und Entfernung'}, subtitle:'Hier, daar, afstand',
-  note:{zh:'',en:'',de:''},
-  vocab:[
-    {nl:'hier', ctx:{zh:'',en:'',de:''}, zh:{zh:'這裡',en:'here',de:'hier'}},
-    {nl:'daar', ctx:{zh:'',en:'',de:''}, zh:{zh:'那裡',en:'there',de:'dort'}},
-    {nl:'ergens', ctx:{zh:'',en:'',de:''}, zh:{zh:'某處',en:'somewhere',de:'irgendwo'}},
-    {nl:'nergens', ctx:{zh:'',en:'',de:''}, zh:{zh:'沒有任何地方',en:'nowhere',de:'nirgendwo'}},
-    {nl:'overal', ctx:{zh:'',en:'',de:''}, zh:{zh:'到處',en:'everywhere',de:'überall'}},
-    {nl:'dichtbij', ctx:{zh:'',en:'',de:''}, zh:{zh:'靠近',en:'close, nearby',de:'in der Nähe, nah'}},
-    {nl:'ver (weg)', ctx:{zh:'',en:'',de:''}, zh:{zh:'遠',en:'far (away)',de:'weit (weg)'}},
-    {nl:'binnen', ctx:{zh:'室內',en:'indoors',de:'drinnen'}, zh:{zh:'在裡面',en:'inside',de:'drinnen'}},
-    {nl:'buiten', ctx:{zh:'室外',en:'outdoors',de:'draußen'}, zh:{zh:'在外面',en:'outside',de:'draußen'}},
-    {nl:'beneden', ctx:{zh:'',en:'',de:''}, zh:{zh:'在樓下',en:'downstairs',de:'unten'}},
-    {nl:'boven', ctx:{zh:'',en:'',de:''}, zh:{zh:'在樓上',en:'upstairs',de:'oben'}},
-    {nl:'links', ctx:{zh:'',en:'',de:''}, zh:{zh:'左邊',en:'left',de:'links'}},
-    {nl:'rechts', ctx:{zh:'',en:'',de:''}, zh:{zh:'右邊',en:'right',de:'rechts'}},
-    {nl:'midden', ctx:{zh:'',en:'',de:''}, zh:{zh:'中間',en:'middle',de:'Mitte'}}
-  ],
-  extraExamples:[
-    {nl:'Kom je hier of moet ik daarheen komen?', zh:{zh:'你來這裡還是我要去那裡?',en:'Are you coming here, or should I go there?',de:'Kommst du hierher, oder soll ich dorthin kommen?'}},
-    {nl:'Het is hier heel dichtbij.', zh:{zh:'這裡離得很近',en:"It's very close by here.",de:'Es ist hier ganz in der Nähe.'}},
-    {nl:'De kinderen spelen buiten.', zh:{zh:'孩子們在外面玩',en:'The children are playing outside.',de:'Die Kinder spielen draußen.'}}
-  ]
-},
-{
-  id:4, label:{zh:'方向移動',en:'Direction & movement',de:'Richtung & Bewegung'},
-  title:{zh:'方向與移動動詞',en:'Direction and movement',de:'Richtung und Bewegungsverben'}, subtitle:'Richting en beweging',
-  note:{
-    zh:'移動的方向常用 <span class="mono">naar</span>(去/朝向)與 <span class="mono">van</span>(從),搭配動詞如 gaan, komen, lopen, rijden。',
-    en:'Movement direction commonly uses <span class="mono">naar</span> (to/towards) and <span class="mono">van</span> (from), together with verbs like gaan, komen, lopen, rijden.',
-    de:'Bewegungsrichtung wird oft mit <span class="mono">naar</span> (zu/nach) und <span class="mono">van</span> (von) ausgedrückt, zusammen mit Verben wie gaan, komen, lopen, rijden.'
   },
-  vocab:[
-    {nl:'naar', ctx:{zh:'',en:'',de:''}, zh:{zh:'往、去',en:'to, towards',de:'nach, zu'}, ex_nl:'Ik ga naar school.', ex_zh:{zh:'我去上學',en:"I'm going to school.",de:'Ich gehe zur Schule.'}},
-    {nl:'van...naar...', ctx:{zh:'',en:'',de:''}, zh:{zh:'從…到…',en:'from...to...',de:'von...nach...'}, ex_nl:'Van hier naar het station is tien minuten.', ex_zh:{zh:'從這裡到車站要十分鐘',en:"It's ten minutes from here to the station.",de:'Von hier zum Bahnhof sind es zehn Minuten.'}},
-    {nl:'door', ctx:{zh:'',en:'',de:''}, zh:{zh:'穿過',en:'through',de:'durch'}, ex_nl:'We lopen door het park.', ex_zh:{zh:'我們穿過公園走',en:'We walk through the park.',de:'Wir gehen durch den Park.'}},
-    {nl:'langs', ctx:{zh:'',en:'',de:''}, zh:{zh:'沿著、經過',en:'along, past',de:'entlang, vorbei an'}, ex_nl:'De weg loopt langs de rivier.', ex_zh:{zh:'這條路沿著河流延伸',en:'The road runs along the river.',de:'Die Straße verläuft entlang des Flusses.'}},
-    {nl:'richting', ctx:{zh:'',en:'',de:''}, zh:{zh:'朝…方向',en:'towards, in the direction of',de:'Richtung'}, ex_nl:'Rij richting het centrum.', ex_zh:{zh:'朝市中心方向開',en:'Drive towards the city centre.',de:'Fahr Richtung Zentrum.'}},
-    {nl:'rechtdoor', ctx:{zh:'',en:'',de:''}, zh:{zh:'直走',en:'straight ahead',de:'geradeaus'}, ex_nl:'Ga rechtdoor en sla dan linksaf.', ex_zh:{zh:'直走然後左轉',en:'Go straight ahead, then turn left.',de:'Geh geradeaus und biege dann links ab.'}},
-    {nl:'linksaf / rechtsaf slaan', ctx:{zh:'',en:'',de:''}, zh:{zh:'左轉/右轉',en:'to turn left/right',de:'links/rechts abbiegen'}, ex_nl:'Sla bij het licht rechtsaf.', ex_zh:{zh:'在紅綠燈右轉',en:'Turn right at the traffic light.',de:'Bieg an der Ampel rechts ab.'}},
-    {nl:'oversteken', ctx:{zh:'',en:'',de:''}, zh:{zh:'過馬路',en:'to cross (the street)',de:'überqueren'}, ex_nl:'Steek hier over.', ex_zh:{zh:'在這裡過馬路',en:'Cross here.',de:'Überquere hier die Straße.'}}
+  {
+    "id": 3,
+    "label": {
+      "zh": "遠近距離",
+      "en": "Distance",
+      "de": "Entfernung"
+    },
+    "title": {
+      "zh": "這裡/那裡與遠近",
+      "en": "Here, there, and distance",
+      "de": "Hier, dort und Entfernung"
+    },
+    "subtitle": "Hier, daar, afstand",
+    "note": {
+      "zh": "",
+      "en": "",
+      "de": ""
+    },
+    "vocab": [
+      {
+        "nl": "hier",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "這裡",
+          "en": "here",
+          "de": "hier"
+        },
+        "ex_nl": "Ik woon hier.",
+        "ex_zh": {
+          "zh": "我住在這裡",
+          "en": "I live here.",
+          "de": "Ich wohne hier."
+        }
+      },
+      {
+        "nl": "daar",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "那裡",
+          "en": "there",
+          "de": "dort"
+        },
+        "ex_nl": "Daar is de winkel.",
+        "ex_zh": {
+          "zh": "那裡有一家商店",
+          "en": "There is the shop over there.",
+          "de": "Dort ist der Laden."
+        }
+      },
+      {
+        "nl": "ergens",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "某處",
+          "en": "somewhere",
+          "de": "irgendwo"
+        },
+        "ex_nl": "Ik heb mijn sleutels ergens laten liggen.",
+        "ex_zh": {
+          "zh": "我把鑰匙放在某個地方了",
+          "en": "I left my keys somewhere.",
+          "de": "Ich habe meine Schlüssel irgendwo liegen lassen."
+        }
+      },
+      {
+        "nl": "nergens",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "沒有任何地方",
+          "en": "nowhere",
+          "de": "nirgendwo"
+        },
+        "ex_nl": "Ik kan mijn telefoon nergens vinden.",
+        "ex_zh": {
+          "zh": "我到處都找不到我的手機",
+          "en": "I can't find my phone anywhere.",
+          "de": "Ich kann mein Telefon nirgends finden."
+        }
+      },
+      {
+        "nl": "overal",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "到處",
+          "en": "everywhere",
+          "de": "überall"
+        },
+        "ex_nl": "Overal in de stad zijn fietsen.",
+        "ex_zh": {
+          "zh": "城裡到處都是腳踏車",
+          "en": "There are bicycles everywhere in the city.",
+          "de": "Überall in der Stadt gibt es Fahrräder."
+        }
+      },
+      {
+        "nl": "dichtbij",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "靠近",
+          "en": "close, nearby",
+          "de": "in der Nähe, nah"
+        },
+        "ex_nl": "Het museum is dichtbij.",
+        "ex_zh": {
+          "zh": "博物館很近",
+          "en": "The museum is close by.",
+          "de": "Das Museum ist in der Nähe."
+        }
+      },
+      {
+        "nl": "ver (weg)",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "遠",
+          "en": "far (away)",
+          "de": "weit (weg)"
+        },
+        "ex_nl": "Het strand is ver weg.",
+        "ex_zh": {
+          "zh": "海灘很遠",
+          "en": "The beach is far away.",
+          "de": "Der Strand ist weit weg."
+        }
+      },
+      {
+        "nl": "binnen",
+        "ctx": {
+          "zh": "室內",
+          "en": "indoors",
+          "de": "drinnen"
+        },
+        "zh": {
+          "zh": "在裡面",
+          "en": "inside",
+          "de": "drinnen"
+        },
+        "ex_nl": "We eten liever binnen.",
+        "ex_zh": {
+          "zh": "我們比較想在室內吃飯",
+          "en": "We'd rather eat indoors.",
+          "de": "Wir essen lieber drinnen."
+        }
+      },
+      {
+        "nl": "buiten",
+        "ctx": {
+          "zh": "室外",
+          "en": "outdoors",
+          "de": "draußen"
+        },
+        "zh": {
+          "zh": "在外面",
+          "en": "outside",
+          "de": "draußen"
+        },
+        "ex_nl": "Het is mooi weer buiten.",
+        "ex_zh": {
+          "zh": "外面天氣很好",
+          "en": "It's nice weather outside.",
+          "de": "Draußen ist schönes Wetter."
+        }
+      },
+      {
+        "nl": "beneden",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "在樓下",
+          "en": "downstairs",
+          "de": "unten"
+        },
+        "ex_nl": "De keuken is beneden.",
+        "ex_zh": {
+          "zh": "廚房在樓下",
+          "en": "The kitchen is downstairs.",
+          "de": "Die Küche ist unten."
+        }
+      },
+      {
+        "nl": "boven",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "在樓上",
+          "en": "upstairs",
+          "de": "oben"
+        },
+        "ex_nl": "Mijn slaapkamer is boven.",
+        "ex_zh": {
+          "zh": "我的臥室在樓上",
+          "en": "My bedroom is upstairs.",
+          "de": "Mein Schlafzimmer ist oben."
+        }
+      },
+      {
+        "nl": "links",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "左邊",
+          "en": "left",
+          "de": "links"
+        },
+        "ex_nl": "Sla links af.",
+        "ex_zh": {
+          "zh": "左轉",
+          "en": "Turn left.",
+          "de": "Bieg links ab."
+        }
+      },
+      {
+        "nl": "rechts",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "右邊",
+          "en": "right",
+          "de": "rechts"
+        },
+        "ex_nl": "Het toilet is rechts.",
+        "ex_zh": {
+          "zh": "廁所在右邊",
+          "en": "The toilet is on the right.",
+          "de": "Die Toilette ist rechts."
+        }
+      },
+      {
+        "nl": "midden",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "中間",
+          "en": "middle",
+          "de": "Mitte"
+        },
+        "ex_nl": "Zij zit in het midden.",
+        "ex_zh": {
+          "zh": "她坐在中間",
+          "en": "She is sitting in the middle.",
+          "de": "Sie sitzt in der Mitte."
+        }
+      }
+    ],
+    "extraExamples": [
+      {
+        "nl": "Kom je hier of moet ik daarheen komen?",
+        "zh": {
+          "zh": "你來這裡還是我要去那裡?",
+          "en": "Are you coming here, or should I go there?",
+          "de": "Kommst du hierher, oder soll ich dorthin kommen?"
+        }
+      },
+      {
+        "nl": "Het is hier heel dichtbij.",
+        "zh": {
+          "zh": "這裡離得很近",
+          "en": "It's very close by here.",
+          "de": "Es ist hier ganz in der Nähe."
+        }
+      },
+      {
+        "nl": "De kinderen spelen buiten.",
+        "zh": {
+          "zh": "孩子們在外面玩",
+          "en": "The children are playing outside.",
+          "de": "Die Kinder spielen draußen."
+        }
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "label": {
+      "zh": "方向移動",
+      "en": "Direction & movement",
+      "de": "Richtung & Bewegung"
+    },
+    "title": {
+      "zh": "方向與移動動詞",
+      "en": "Direction and movement",
+      "de": "Richtung und Bewegungsverben"
+    },
+    "subtitle": "Richting en beweging",
+    "note": {
+      "zh": "移動的方向常用 <span class=\"mono\">naar</span>(去/朝向)與 <span class=\"mono\">van</span>(從),搭配動詞如 gaan, komen, lopen, rijden。",
+      "en": "Movement direction commonly uses <span class=\"mono\">naar</span> (to/towards) and <span class=\"mono\">van</span> (from), together with verbs like gaan, komen, lopen, rijden.",
+      "de": "Bewegungsrichtung wird oft mit <span class=\"mono\">naar</span> (zu/nach) und <span class=\"mono\">van</span> (von) ausgedrückt, zusammen mit Verben wie gaan, komen, lopen, rijden."
+    },
+    "vocab": [
+      {
+        "nl": "naar",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "往、去",
+          "en": "to, towards",
+          "de": "nach, zu"
+        },
+        "ex_nl": "Ik ga naar school.",
+        "ex_zh": {
+          "zh": "我去上學",
+          "en": "I'm going to school.",
+          "de": "Ich gehe zur Schule."
+        }
+      },
+      {
+        "nl": "van...naar...",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "從…到…",
+          "en": "from...to...",
+          "de": "von...nach..."
+        },
+        "ex_nl": "Van hier naar het station is tien minuten.",
+        "ex_zh": {
+          "zh": "從這裡到車站要十分鐘",
+          "en": "It's ten minutes from here to the station.",
+          "de": "Von hier zum Bahnhof sind es zehn Minuten."
+        }
+      },
+      {
+        "nl": "door",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "穿過",
+          "en": "through",
+          "de": "durch"
+        },
+        "ex_nl": "We lopen door het park.",
+        "ex_zh": {
+          "zh": "我們穿過公園走",
+          "en": "We walk through the park.",
+          "de": "Wir gehen durch den Park."
+        }
+      },
+      {
+        "nl": "langs",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "沿著、經過",
+          "en": "along, past",
+          "de": "entlang, vorbei an"
+        },
+        "ex_nl": "De weg loopt langs de rivier.",
+        "ex_zh": {
+          "zh": "這條路沿著河流延伸",
+          "en": "The road runs along the river.",
+          "de": "Die Straße verläuft entlang des Flusses."
+        }
+      },
+      {
+        "nl": "richting",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "朝…方向",
+          "en": "towards, in the direction of",
+          "de": "Richtung"
+        },
+        "ex_nl": "Rij richting het centrum.",
+        "ex_zh": {
+          "zh": "朝市中心方向開",
+          "en": "Drive towards the city centre.",
+          "de": "Fahr Richtung Zentrum."
+        }
+      },
+      {
+        "nl": "rechtdoor",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "直走",
+          "en": "straight ahead",
+          "de": "geradeaus"
+        },
+        "ex_nl": "Ga rechtdoor en sla dan linksaf.",
+        "ex_zh": {
+          "zh": "直走然後左轉",
+          "en": "Go straight ahead, then turn left.",
+          "de": "Geh geradeaus und biege dann links ab."
+        }
+      },
+      {
+        "nl": "linksaf / rechtsaf slaan",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "左轉/右轉",
+          "en": "to turn left/right",
+          "de": "links/rechts abbiegen"
+        },
+        "ex_nl": "Sla bij het licht rechtsaf.",
+        "ex_zh": {
+          "zh": "在紅綠燈右轉",
+          "en": "Turn right at the traffic light.",
+          "de": "Bieg an der Ampel rechts ab."
+        }
+      },
+      {
+        "nl": "oversteken",
+        "ctx": {
+          "zh": "",
+          "en": "",
+          "de": ""
+        },
+        "zh": {
+          "zh": "過馬路",
+          "en": "to cross (the street)",
+          "de": "überqueren"
+        },
+        "ex_nl": "Steek hier over.",
+        "ex_zh": {
+          "zh": "在這裡過馬路",
+          "en": "Cross here.",
+          "de": "Überquere hier die Straße."
+        }
+      }
+    ],
+    "compass": {
+      "items": [
+        [
+          "noord",
+          {
+            "zh": "北",
+            "en": "north",
+            "de": "Nord"
+          }
+        ],
+        [
+          "zuid",
+          {
+            "zh": "南",
+            "en": "south",
+            "de": "Süd"
+          }
+        ],
+        [
+          "oost",
+          {
+            "zh": "東",
+            "en": "east",
+            "de": "Ost"
+          }
+        ],
+        [
+          "west",
+          {
+            "zh": "西",
+            "en": "west",
+            "de": "West"
+          }
+        ]
+      ],
+      "ex_nl": "Het ligt ten noorden van de stad.",
+      "ex_zh": {
+        "zh": "它位於城市以北",
+        "en": "It's located north of the city.",
+        "de": "Es liegt nördlich der Stadt."
+      }
+    }
+  },
+  {
+    "id": 5,
+    "label": {
+      "zh": "場所名詞",
+      "en": "Places",
+      "de": "Orte"
+    },
+    "title": {
+      "zh": "場所名詞",
+      "en": "Places and spaces",
+      "de": "Orte und Räume"
+    },
+    "subtitle": "Plaatsen en ruimtes",
+    "note": {
+      "zh": "",
+      "en": "",
+      "de": ""
+    },
+    "categories": [
+      {
+        "name": {
+          "zh": "房屋內部",
+          "en": "Inside the house",
+          "de": "Im Haus"
+        },
+        "items": [
+          [
+            "de woonkamer",
+            {
+              "zh": "客廳",
+              "en": "living room",
+              "de": "Wohnzimmer"
+            }
+          ],
+          [
+            "de slaapkamer",
+            {
+              "zh": "臥室",
+              "en": "bedroom",
+              "de": "Schlafzimmer"
+            }
+          ],
+          [
+            "de keuken",
+            {
+              "zh": "廚房",
+              "en": "kitchen",
+              "de": "Küche"
+            }
+          ],
+          [
+            "de badkamer",
+            {
+              "zh": "浴室",
+              "en": "bathroom",
+              "de": "Badezimmer"
+            }
+          ],
+          [
+            "de zolder",
+            {
+              "zh": "閣樓",
+              "en": "attic",
+              "de": "Dachboden"
+            }
+          ],
+          [
+            "de kelder",
+            {
+              "zh": "地下室",
+              "en": "basement, cellar",
+              "de": "Keller"
+            }
+          ],
+          [
+            "de gang",
+            {
+              "zh": "走廊",
+              "en": "hallway",
+              "de": "Flur"
+            }
+          ],
+          [
+            "de tuin",
+            {
+              "zh": "花園",
+              "en": "garden",
+              "de": "Garten"
+            }
+          ]
+        ]
+      },
+      {
+        "name": {
+          "zh": "城市中",
+          "en": "In the city",
+          "de": "In der Stadt"
+        },
+        "items": [
+          [
+            "de straat",
+            {
+              "zh": "街道",
+              "en": "street",
+              "de": "Straße"
+            }
+          ],
+          [
+            "het plein",
+            {
+              "zh": "廣場",
+              "en": "square",
+              "de": "Platz"
+            }
+          ],
+          [
+            "de winkel",
+            {
+              "zh": "商店",
+              "en": "shop",
+              "de": "Geschäft"
+            }
+          ],
+          [
+            "het station",
+            {
+              "zh": "車站",
+              "en": "station",
+              "de": "Bahnhof"
+            }
+          ],
+          [
+            "de brug",
+            {
+              "zh": "橋",
+              "en": "bridge",
+              "de": "Brücke"
+            }
+          ],
+          [
+            "de hoek",
+            {
+              "zh": "轉角",
+              "en": "corner",
+              "de": "Ecke"
+            }
+          ],
+          [
+            "het gebouw",
+            {
+              "zh": "建築物",
+              "en": "building",
+              "de": "Gebäude"
+            }
+          ]
+        ]
+      }
+    ],
+    "exampleSentence": {
+      "nl": "Mijn kamer ligt boven de keuken, naast de badkamer.",
+      "zh": {
+        "zh": "我的房間在廚房上方,浴室旁邊",
+        "en": "My room is above the kitchen, next to the bathroom.",
+        "de": "Mein Zimmer liegt über der Küche, neben dem Badezimmer."
+      }
+    }
+  },
+  {
+    "id": 6,
+    "label": {
+      "zh": "核心句型",
+      "en": "Key patterns",
+      "de": "Kernsätze"
+    },
+    "title": {
+      "zh": "核心句型",
+      "en": "Key sentence patterns",
+      "de": "Wichtige Satzmuster"
+    },
+    "subtitle": "Kernzinnen",
+    "note": {
+      "zh": "",
+      "en": "",
+      "de": ""
+    },
+    "verbs": [
+      {
+        "name": "liggen",
+        "use": {
+          "zh": "躺/平放",
+          "en": "lying down, flat",
+          "de": "liegend, flach"
+        },
+        "hint": {
+          "zh": "書、地毯、躺著的人",
+          "en": "books, rugs, people lying down",
+          "de": "Bücher, Teppiche, liegende Personen"
+        },
+        "ex": "Het boek ligt op tafel."
+      },
+      {
+        "name": "staan",
+        "use": {
+          "zh": "站立",
+          "en": "standing, upright",
+          "de": "stehend, aufrecht"
+        },
+        "hint": {
+          "zh": "瓶子、家具、站著的人",
+          "en": "bottles, furniture, standing people",
+          "de": "Flaschen, Möbel, stehende Personen"
+        },
+        "ex": "De fles staat in de kast."
+      },
+      {
+        "name": "zitten",
+        "use": {
+          "zh": "在裡面/坐",
+          "en": "contained inside / sitting",
+          "de": "enthalten in etwas / sitzend"
+        },
+        "hint": {
+          "zh": "錢在錢包裡、坐著的人",
+          "en": "money in a wallet, seated people",
+          "de": "Geld in einer Geldbörse, sitzende Personen"
+        },
+        "ex": "Het geld zit in mijn portemonnee."
+      },
+      {
+        "name": "hangen",
+        "use": {
+          "zh": "懸掛",
+          "en": "hanging",
+          "de": "hängend"
+        },
+        "hint": {
+          "zh": "畫、燈",
+          "en": "paintings, lamps",
+          "de": "Gemälde, Lampen"
+        },
+        "ex": "De jas hangt aan de kapstok."
+      }
+    ],
+    "existSentences": [
+      {
+        "nl": "Er is een park in de buurt.",
+        "zh": {
+          "zh": "附近有個公園",
+          "en": "There is a park nearby.",
+          "de": "In der Nähe gibt es einen Park."
+        }
+      },
+      {
+        "nl": "Er zijn twee scholen in dit dorp.",
+        "zh": {
+          "zh": "這個村子裡有兩所學校",
+          "en": "There are two schools in this village.",
+          "de": "In diesem Dorf gibt es zwei Schulen."
+        }
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "label": {
+      "zh": "綜合練習",
+      "en": "Practice",
+      "de": "Übungen"
+    },
+    "title": {
+      "zh": "綜合練習",
+      "en": "Practice exercises",
+      "de": "Übungen"
+    },
+    "subtitle": "Oefeningen",
+    "note": {
+      "zh": "",
+      "en": "",
+      "de": ""
+    },
+    "fillBlank": [
+      {
+        "q": "Het schilderij hangt ___ de muur.",
+        "a": [
+          "aan"
+        ]
+      },
+      {
+        "q": "De kat slaapt ___ het bed.",
+        "a": [
+          "onder",
+          "op"
+        ]
+      },
+      {
+        "q": "De supermarkt is ___ de bakker en de bank.",
+        "a": [
+          "tussen"
+        ]
+      },
+      {
+        "q": "Mijn huis staat ___ de rivier.",
+        "a": [
+          "aan"
+        ]
+      },
+      {
+        "q": "Wij wonen ___ Rotterdam.",
+        "a": [
+          "in"
+        ]
+      }
+    ],
+    "mc": [
+      {
+        "q": "De lamp ___ boven de tafel.",
+        "opts": [
+          "hangt",
+          "ligt",
+          "staat"
+        ],
+        "a": "hangt"
+      },
+      {
+        "q": "Mijn sleutels ___ in mijn tas.",
+        "opts": [
+          "hangen",
+          "zitten",
+          "staan"
+        ],
+        "a": "zitten"
+      },
+      {
+        "q": "De krant ___ op de bank.",
+        "opts": [
+          "ligt",
+          "hangt",
+          "zit"
+        ],
+        "a": "ligt"
+      },
+      {
+        "q": "De fles wijn ___ in de koelkast.",
+        "opts": [
+          "ligt",
+          "staat",
+          "hangt"
+        ],
+        "a": "staat"
+      }
+    ],
+    "freeExample": "In mijn kamer staat een bureau naast het raam. Boven het bureau hangt een lamp. Onder het bed liggen mijn schoenen...",
+    "dialogue": [
+      {
+        "who": "A",
+        "text": "Pardon, waar is het station?",
+        "tr": {
+          "zh": "不好意思,請問車站在哪裡?",
+          "en": "Excuse me, where is the station?",
+          "de": "Entschuldigung, wo ist der Bahnhof?"
+        }
+      },
+      {
+        "who": "B",
+        "text": "Ga rechtdoor, sla bij de kerk linksaf, en het station is tegenover de bank.",
+        "tr": {
+          "zh": "直走,在教堂左轉,車站就在銀行對面。",
+          "en": "Go straight ahead, turn left at the church, and the station is opposite the bank.",
+          "de": "Geh geradeaus, bieg bei der Kirche links ab, und der Bahnhof liegt gegenüber der Bank."
+        }
+      }
+    ],
+    "advice": [
+      {
+        "zh": "先教 in/op/aan 的核心區別,這是荷蘭語學習者最常出錯的地方,建議搭配實物或教室空間直接示範。",
+        "en": "Start with the core in/op/aan distinction — the most common mistake for Dutch learners. Demonstrate with real objects or the classroom itself.",
+        "de": "Beginne mit dem Kernunterschied zwischen in/op/aan – dem häufigsten Fehler bei Niederländisch-Lernenden. Zeige es an echten Gegenständen oder im Klassenraum."
+      },
+      {
+        "zh": "liggen/staan/zitten/hangen 系統是荷蘭語空間描述的獨特之處(中文沒有對應區分),需要額外時間反覆練習與圖片配對。",
+        "en": "The liggen/staan/zitten/hangen system is unique to Dutch spatial description and has no direct equivalent, so it needs extra practice time with picture-matching.",
+        "de": "Das System liggen/staan/zitten/hangen ist eine Besonderheit der niederländischen Raumbeschreibung und braucht zusätzliche Übungszeit mit Bildzuordnung."
+      },
+      {
+        "zh": "使用教室實景作為教具:讓學生描述書包、桌椅、窗戶的相對位置。",
+        "en": "Use the classroom itself as a teaching aid: have students describe the relative position of bags, desks, chairs, and windows.",
+        "de": "Nutze den Klassenraum selbst als Anschauungsmaterial: Lass Studierende die relative Lage von Taschen, Tischen, Stühlen und Fenstern beschreiben."
+      },
+      {
+        "zh": "進階可加入地圖與問路情境,結合單元4、5、6 做角色扮演。",
+        "en": "For advanced practice, add maps and asking-for-directions scenarios, combining Units 4, 5, and 6 in role-play.",
+        "de": "Für Fortgeschrittene: Karten und Wegbeschreibungs-Situationen hinzufügen, Einheiten 4, 5, 6 im Rollenspiel kombinieren."
+      },
+      {
+        "zh": "建議搭配聽力材料(如荷蘭語問路對話錄音)加強真實情境理解。",
+        "en": "Recommend pairing with listening material (e.g. recordings of Dutch direction-asking dialogues) to reinforce real-world comprehension.",
+        "de": "Empfehlenswert: Hörmaterial (z. B. Aufnahmen von Wegbeschreibungen) zur Vertiefung des Verständnisses einsetzen."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "label": {
+      "zh": "形容物體",
+      "en": "Describing objects",
+      "de": "Objekte beschreiben"
+    },
+    "title": {
+      "zh": "形容物體",
+      "en": "Describing objects",
+      "de": "Objekte beschreiben"
+    },
+    "subtitle": "Objecten beschrijven",
+    "note": {
+      "zh": "學會顏色、大小、形狀、材質與觸感的形容詞,就能描述任何物體。荷蘭語形容詞放在名詞前面時,字尾常常要加 -e,規則見下方文法重點。",
+      "en": "Once you know words for colour, size, shape, material, and texture, you can describe almost any object. When a Dutch adjective comes before a noun, it usually needs an -e ending — see the grammar note below for the rule.",
+      "de": "Sobald du Wörter für Farbe, Größe, Form, Material und Beschaffenheit kennst, kannst du fast jeden Gegenstand beschreiben. Steht ein niederländisches Adjektiv vor einem Nomen, bekommt es meist ein -e — die Regel dazu steht in der Grammatik-Box unten."
+    },
+    "vocabGroups": [
+      {
+        "header": {
+          "zh": "顏色 Kleuren",
+          "en": "Colours",
+          "de": "Farben"
+        },
+        "items": [
+          {
+            "nl": "rood",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "紅色",
+              "en": "red",
+              "de": "rot"
+            },
+            "ex_nl": "De auto is rood.",
+            "ex_zh": {
+              "zh": "這輛車是紅色的",
+              "en": "The car is red.",
+              "de": "Das Auto ist rot."
+            }
+          },
+          {
+            "nl": "blauw",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "藍色",
+              "en": "blue",
+              "de": "blau"
+            },
+            "ex_nl": "De lucht is blauw.",
+            "ex_zh": {
+              "zh": "天空是藍色的",
+              "en": "The sky is blue.",
+              "de": "Der Himmel ist blau."
+            }
+          },
+          {
+            "nl": "geel",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "黃色",
+              "en": "yellow",
+              "de": "gelb"
+            },
+            "ex_nl": "De zon is geel.",
+            "ex_zh": {
+              "zh": "太陽是黃色的",
+              "en": "The sun is yellow.",
+              "de": "Die Sonne ist gelb."
+            }
+          },
+          {
+            "nl": "groen",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "綠色",
+              "en": "green",
+              "de": "grün"
+            },
+            "ex_nl": "Het gras is groen.",
+            "ex_zh": {
+              "zh": "草是綠色的",
+              "en": "The grass is green.",
+              "de": "Das Gras ist grün."
+            }
+          },
+          {
+            "nl": "wit",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "白色",
+              "en": "white",
+              "de": "weiß"
+            },
+            "ex_nl": "De muur is wit.",
+            "ex_zh": {
+              "zh": "牆是白色的",
+              "en": "The wall is white.",
+              "de": "Die Wand ist weiß."
+            }
+          },
+          {
+            "nl": "zwart",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "黑色",
+              "en": "black",
+              "de": "schwarz"
+            },
+            "ex_nl": "De kat is zwart.",
+            "ex_zh": {
+              "zh": "貓是黑色的",
+              "en": "The cat is black.",
+              "de": "Die Katze ist schwarz."
+            }
+          },
+          {
+            "nl": "grijs",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "灰色",
+              "en": "grey",
+              "de": "grau"
+            },
+            "ex_nl": "De lucht is grijs vandaag.",
+            "ex_zh": {
+              "zh": "今天天空是灰色的",
+              "en": "The sky is grey today.",
+              "de": "Der Himmel ist heute grau."
+            }
+          },
+          {
+            "nl": "bruin",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "棕色",
+              "en": "brown",
+              "de": "braun"
+            },
+            "ex_nl": "Haar schoenen zijn bruin.",
+            "ex_zh": {
+              "zh": "她的鞋子是棕色的",
+              "en": "Her shoes are brown.",
+              "de": "Ihre Schuhe sind braun."
+            }
+          },
+          {
+            "nl": "oranje",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "橘色",
+              "en": "orange",
+              "de": "orange"
+            },
+            "ex_nl": "De sinaasappel is oranje.",
+            "ex_zh": {
+              "zh": "橘子是橘色的",
+              "en": "The orange is orange.",
+              "de": "Die Orange ist orange."
+            }
+          },
+          {
+            "nl": "paars",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "紫色",
+              "en": "purple",
+              "de": "lila"
+            },
+            "ex_nl": "Haar jurk is paars.",
+            "ex_zh": {
+              "zh": "她的洋裝是紫色的",
+              "en": "Her dress is purple.",
+              "de": "Ihr Kleid ist lila."
+            }
+          },
+          {
+            "nl": "roze",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "粉紅色",
+              "en": "pink",
+              "de": "rosa"
+            },
+            "ex_nl": "Het kussen is roze.",
+            "ex_zh": {
+              "zh": "枕頭是粉紅色的",
+              "en": "The pillow is pink.",
+              "de": "Das Kissen ist rosa."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "大小 Grootte",
+          "en": "Size",
+          "de": "Größe"
+        },
+        "items": [
+          {
+            "nl": "groot",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "大",
+              "en": "big, large",
+              "de": "groß"
+            },
+            "ex_nl": "Het huis is groot.",
+            "ex_zh": {
+              "zh": "房子很大",
+              "en": "The house is big.",
+              "de": "Das Haus ist groß."
+            }
+          },
+          {
+            "nl": "klein",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "小",
+              "en": "small",
+              "de": "klein"
+            },
+            "ex_nl": "Het huis is klein.",
+            "ex_zh": {
+              "zh": "房子很小",
+              "en": "The house is small.",
+              "de": "Das Haus ist klein."
+            }
+          },
+          {
+            "nl": "lang",
+            "ctx": {
+              "zh": "人或物皆可",
+              "en": "people or objects",
+              "de": "Personen oder Objekte"
+            },
+            "zh": {
+              "zh": "長、高(人)",
+              "en": "long, tall (people)",
+              "de": "lang, groß (Personen)"
+            },
+            "ex_nl": "Hij is erg lang.",
+            "ex_zh": {
+              "zh": "他很高",
+              "en": "He is very tall.",
+              "de": "Er ist sehr groß."
+            }
+          },
+          {
+            "nl": "kort",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "短",
+              "en": "short",
+              "de": "kurz"
+            },
+            "ex_nl": "Haar haar is kort.",
+            "ex_zh": {
+              "zh": "她的頭髮很短",
+              "en": "Her hair is short.",
+              "de": "Ihre Haare sind kurz."
+            }
+          },
+          {
+            "nl": "hoog",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "高(物)",
+              "en": "high, tall (objects)",
+              "de": "hoch"
+            },
+            "ex_nl": "De toren is hoog.",
+            "ex_zh": {
+              "zh": "塔很高",
+              "en": "The tower is high.",
+              "de": "Der Turm ist hoch."
+            }
+          },
+          {
+            "nl": "laag",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "低",
+              "en": "low",
+              "de": "niedrig"
+            },
+            "ex_nl": "De tafel is laag.",
+            "ex_zh": {
+              "zh": "桌子很矮",
+              "en": "The table is low.",
+              "de": "Der Tisch ist niedrig."
+            }
+          },
+          {
+            "nl": "breed",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "寬",
+              "en": "wide",
+              "de": "breit"
+            },
+            "ex_nl": "De weg is breed.",
+            "ex_zh": {
+              "zh": "這條路很寬",
+              "en": "The road is wide.",
+              "de": "Die Straße ist breit."
+            }
+          },
+          {
+            "nl": "smal",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "窄",
+              "en": "narrow",
+              "de": "schmal"
+            },
+            "ex_nl": "De straat is smal.",
+            "ex_zh": {
+              "zh": "這條街很窄",
+              "en": "The street is narrow.",
+              "de": "Die Straße ist schmal."
+            }
+          },
+          {
+            "nl": "dik",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "厚、胖",
+              "en": "thick, fat",
+              "de": "dick"
+            },
+            "ex_nl": "Het boek is dik.",
+            "ex_zh": {
+              "zh": "這本書很厚",
+              "en": "The book is thick.",
+              "de": "Das Buch ist dick."
+            }
+          },
+          {
+            "nl": "dun",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "薄、瘦",
+              "en": "thin",
+              "de": "dünn"
+            },
+            "ex_nl": "Het papier is dun.",
+            "ex_zh": {
+              "zh": "這張紙很薄",
+              "en": "The paper is thin.",
+              "de": "Das Papier ist dünn."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "形狀 Vorm",
+          "en": "Shape",
+          "de": "Form"
+        },
+        "items": [
+          {
+            "nl": "rond",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "圓的",
+              "en": "round",
+              "de": "rund"
+            },
+            "ex_nl": "De bal is rond.",
+            "ex_zh": {
+              "zh": "球是圓的",
+              "en": "The ball is round.",
+              "de": "Der Ball ist rund."
+            }
+          },
+          {
+            "nl": "vierkant",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "正方形的",
+              "en": "square",
+              "de": "quadratisch"
+            },
+            "ex_nl": "De doos is vierkant.",
+            "ex_zh": {
+              "zh": "這個盒子是正方形的",
+              "en": "The box is square.",
+              "de": "Die Kiste ist quadratisch."
+            }
+          },
+          {
+            "nl": "rechthoekig",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "長方形的",
+              "en": "rectangular",
+              "de": "rechteckig"
+            },
+            "ex_nl": "De tafel is rechthoekig.",
+            "ex_zh": {
+              "zh": "桌子是長方形的",
+              "en": "The table is rectangular.",
+              "de": "Der Tisch ist rechteckig."
+            }
+          },
+          {
+            "nl": "driehoekig",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "三角形的",
+              "en": "triangular",
+              "de": "dreieckig"
+            },
+            "ex_nl": "Het dak is driehoekig.",
+            "ex_zh": {
+              "zh": "屋頂是三角形的",
+              "en": "The roof is triangular.",
+              "de": "Das Dach ist dreieckig."
+            }
+          },
+          {
+            "nl": "ovaal",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "橢圓形的",
+              "en": "oval",
+              "de": "oval"
+            },
+            "ex_nl": "De spiegel is ovaal.",
+            "ex_zh": {
+              "zh": "鏡子是橢圓形的",
+              "en": "The mirror is oval.",
+              "de": "Der Spiegel ist oval."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "材質 Materiaal",
+          "en": "Material",
+          "de": "Material"
+        },
+        "items": [
+          {
+            "nl": "van hout",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "木製的",
+              "en": "made of wood",
+              "de": "aus Holz"
+            },
+            "ex_nl": "De tafel is van hout.",
+            "ex_zh": {
+              "zh": "桌子是木製的",
+              "en": "The table is made of wood.",
+              "de": "Der Tisch ist aus Holz."
+            }
+          },
+          {
+            "nl": "van metaal",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "金屬製的",
+              "en": "made of metal",
+              "de": "aus Metall"
+            },
+            "ex_nl": "De sleutel is van metaal.",
+            "ex_zh": {
+              "zh": "鑰匙是金屬製的",
+              "en": "The key is made of metal.",
+              "de": "Der Schlüssel ist aus Metall."
+            }
+          },
+          {
+            "nl": "van plastic",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "塑膠製的",
+              "en": "made of plastic",
+              "de": "aus Plastik"
+            },
+            "ex_nl": "De beker is van plastic.",
+            "ex_zh": {
+              "zh": "杯子是塑膠製的",
+              "en": "The cup is made of plastic.",
+              "de": "Der Becher ist aus Plastik."
+            }
+          },
+          {
+            "nl": "van glas",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "玻璃製的",
+              "en": "made of glass",
+              "de": "aus Glas"
+            },
+            "ex_nl": "Het raam is van glas.",
+            "ex_zh": {
+              "zh": "窗戶是玻璃製的",
+              "en": "The window is made of glass.",
+              "de": "Das Fenster ist aus Glas."
+            }
+          },
+          {
+            "nl": "van stof",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "布製的",
+              "en": "made of fabric",
+              "de": "aus Stoff"
+            },
+            "ex_nl": "De tas is van stof.",
+            "ex_zh": {
+              "zh": "包包是布製的",
+              "en": "The bag is made of fabric.",
+              "de": "Die Tasche ist aus Stoff."
+            }
+          },
+          {
+            "nl": "van leer",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "皮製的",
+              "en": "made of leather",
+              "de": "aus Leder"
+            },
+            "ex_nl": "De jas is van leer.",
+            "ex_zh": {
+              "zh": "外套是皮製的",
+              "en": "The coat is made of leather.",
+              "de": "Die Jacke ist aus Leder."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "觸感與性質 Textuur en eigenschappen",
+          "en": "Texture and qualities",
+          "de": "Beschaffenheit und Eigenschaften"
+        },
+        "items": [
+          {
+            "nl": "zacht",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "軟的",
+              "en": "soft",
+              "de": "weich"
+            },
+            "ex_nl": "Het kussen is zacht.",
+            "ex_zh": {
+              "zh": "枕頭是軟的",
+              "en": "The pillow is soft.",
+              "de": "Das Kissen ist weich."
+            }
+          },
+          {
+            "nl": "hard",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "硬的",
+              "en": "hard",
+              "de": "hart"
+            },
+            "ex_nl": "Het bed is hard.",
+            "ex_zh": {
+              "zh": "床是硬的",
+              "en": "The bed is hard.",
+              "de": "Das Bett ist hart."
+            }
+          },
+          {
+            "nl": "glad",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "光滑的",
+              "en": "smooth",
+              "de": "glatt"
+            },
+            "ex_nl": "De weg is glad.",
+            "ex_zh": {
+              "zh": "路很滑",
+              "en": "The road is slippery.",
+              "de": "Die Straße ist glatt."
+            }
+          },
+          {
+            "nl": "ruw",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "粗糙的",
+              "en": "rough",
+              "de": "rau"
+            },
+            "ex_nl": "De muur voelt ruw aan.",
+            "ex_zh": {
+              "zh": "牆摸起來很粗糙",
+              "en": "The wall feels rough.",
+              "de": "Die Wand fühlt sich rau an."
+            }
+          },
+          {
+            "nl": "licht",
+            "ctx": {
+              "zh": "重量",
+              "en": "weight",
+              "de": "Gewicht"
+            },
+            "zh": {
+              "zh": "輕的",
+              "en": "light (weight)",
+              "de": "leicht"
+            },
+            "ex_nl": "De doos is licht.",
+            "ex_zh": {
+              "zh": "這個箱子很輕",
+              "en": "The box is light.",
+              "de": "Die Kiste ist leicht."
+            }
+          },
+          {
+            "nl": "zwaar",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "重的",
+              "en": "heavy",
+              "de": "schwer"
+            },
+            "ex_nl": "De tas is zwaar.",
+            "ex_zh": {
+              "zh": "包包很重",
+              "en": "The bag is heavy.",
+              "de": "Die Tasche ist schwer."
+            }
+          },
+          {
+            "nl": "nieuw",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "新的",
+              "en": "new",
+              "de": "neu"
+            },
+            "ex_nl": "Mijn fiets is nieuw.",
+            "ex_zh": {
+              "zh": "我的腳踏車是新的",
+              "en": "My bicycle is new.",
+              "de": "Mein Fahrrad ist neu."
+            }
+          },
+          {
+            "nl": "oud",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "舊的",
+              "en": "old",
+              "de": "alt"
+            },
+            "ex_nl": "De stoel is oud.",
+            "ex_zh": {
+              "zh": "椅子是舊的",
+              "en": "The chair is old.",
+              "de": "Der Stuhl ist alt."
+            }
+          },
+          {
+            "nl": "schoon",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "乾淨的",
+              "en": "clean",
+              "de": "sauber"
+            },
+            "ex_nl": "De keuken is schoon.",
+            "ex_zh": {
+              "zh": "廚房是乾淨的",
+              "en": "The kitchen is clean.",
+              "de": "Die Küche ist sauber."
+            }
+          },
+          {
+            "nl": "vuil",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "髒的",
+              "en": "dirty",
+              "de": "schmutzig"
+            },
+            "ex_nl": "Mijn schoenen zijn vuil.",
+            "ex_zh": {
+              "zh": "我的鞋子是髒的",
+              "en": "My shoes are dirty.",
+              "de": "Meine Schuhe sind schmutzig."
+            }
+          }
+        ]
+      }
+    ],
+    "shapeWidget": [
+      {
+        "id": "cirkel",
+        "svg": "<svg width=\"66\" height=\"66\" viewBox=\"0 0 80 80\"><circle cx=\"40\" cy=\"40\" r=\"34\" fill=\"#B8503E\"/></svg>",
+        "under": {
+          "zh": "de cirkel",
+          "en": "de cirkel",
+          "de": "de cirkel"
+        },
+        "nl": "Het is een grote, rode cirkel.",
+        "zh": {
+          "zh": "這是一個大的紅色圓形。(cirkel 是 de 詞,形容詞加 -e)",
+          "en": "It is a big, red circle. (cirkel is a de-word, so adjectives take -e)",
+          "de": "Es ist ein großer, roter Kreis. (cirkel ist ein de-Wort, daher bekommen die Adjektive ein -e)"
+        }
+      },
+      {
+        "id": "vierkant",
+        "svg": "<svg width=\"44\" height=\"44\" viewBox=\"0 0 80 80\"><rect x=\"12\" y=\"12\" width=\"56\" height=\"56\" fill=\"#3A6690\"/></svg>",
+        "under": {
+          "zh": "het vierkant",
+          "en": "het vierkant",
+          "de": "het vierkant"
+        },
+        "nl": "Het is een klein, blauw vierkant.",
+        "zh": {
+          "zh": "這是一個小的藍色正方形。(vierkant 是 het 詞,單數不定冠詞時形容詞不加 -e)",
+          "en": "It is a small, blue square. (vierkant is a het-word, so with een the adjectives have no -e)",
+          "de": "Es ist ein kleines, blaues Quadrat. (vierkant ist ein het-Wort, daher bekommen die Adjektive mit een kein -e)"
+        }
+      },
+      {
+        "id": "driehoek",
+        "svg": "<svg width=\"46\" height=\"46\" viewBox=\"0 0 80 80\"><polygon points=\"40,10 70,68 10,68\" fill=\"#D4B23E\"/></svg>",
+        "under": {
+          "zh": "de driehoek",
+          "en": "de driehoek",
+          "de": "de driehoek"
+        },
+        "nl": "Het is een kleine, gele driehoek.",
+        "zh": {
+          "zh": "這是一個小的黃色三角形。(driehoek 是 de 詞,形容詞加 -e)",
+          "en": "It is a small, yellow triangle. (driehoek is a de-word, so adjectives take -e)",
+          "de": "Es ist ein kleines, gelbes Dreieck. (driehoek ist ein de-Wort, daher bekommen die Adjektive ein -e)"
+        }
+      },
+      {
+        "id": "ovaal",
+        "svg": "<svg width=\"66\" height=\"50\" viewBox=\"0 0 80 60\"><ellipse cx=\"40\" cy=\"30\" rx=\"36\" ry=\"24\" fill=\"#3F7D5C\"/></svg>",
+        "under": {
+          "zh": "het ovaal",
+          "en": "het ovaal",
+          "de": "het ovaal"
+        },
+        "nl": "Het is een groot, groen ovaal.",
+        "zh": {
+          "zh": "這是一個大的綠色橢圓形。(ovaal 是 het 詞,單數不定冠詞時形容詞不加 -e)",
+          "en": "It is a big, green oval. (ovaal is a het-word, so with een the adjectives have no -e)",
+          "de": "Es ist ein großes, grünes Oval. (ovaal ist ein het-Wort, daher bekommen die Adjektive mit een kein -e)"
+        }
+      }
+    ],
+    "grammarNote": {
+      "title": {
+        "zh": "文法重點:形容詞字尾 -e 規則",
+        "en": "Grammar focus: the adjective -e ending rule",
+        "de": "Grammatikschwerpunkt: die Adjektivendung -e"
+      },
+      "items": [
+        {
+          "zh": "名詞前(修飾用法)通常要加 -e:<span class=\"mono\">de grote cirkel</span>、<span class=\"mono\">de kleine kat</span>。",
+          "en": "Before a noun (attributive use), the adjective usually adds -e: <span class=\"mono\">de grote cirkel</span>, <span class=\"mono\">de kleine kat</span>.",
+          "de": "Vor einem Nomen (attributiv) bekommt das Adjektiv meist ein -e: <span class=\"mono\">de grote cirkel</span>, <span class=\"mono\">de kleine kat</span>."
+        },
+        {
+          "zh": "例外:單數 het 詞 + een(或無冠詞)時不加 -e:<span class=\"mono\">een groot huis</span>、<span class=\"mono\">een mooi vierkant</span>。",
+          "en": "Exception: with a singular het-word + een (or no article), there is no -e: <span class=\"mono\">een groot huis</span>, <span class=\"mono\">een mooi vierkant</span>.",
+          "de": "Ausnahme: bei einem einzahligen het-Wort mit een (oder ohne Artikel) gibt es kein -e: <span class=\"mono\">een groot huis</span>, <span class=\"mono\">een mooi vierkant</span>."
+        },
+        {
+          "zh": "當形容詞放在 zijn(是)後面(表語用法)時,永遠不加 -e:<span class=\"mono\">De cirkel is groot.</span> <span class=\"mono\">Het huis is groot.</span>",
+          "en": "When the adjective comes after zijn (to be) — predicative use — it never takes -e: <span class=\"mono\">De cirkel is groot.</span> <span class=\"mono\">Het huis is groot.</span>",
+          "de": "Steht das Adjektiv nach zijn (sein) — prädikativ —, bekommt es nie ein -e: <span class=\"mono\">De cirkel is groot.</span> <span class=\"mono\">Het huis is groot.</span>"
+        }
+      ]
+    },
+    "comparatives": [
+      {
+        "pos": "groot",
+        "comp": "groter",
+        "sup": "grootst",
+        "zh": {
+          "zh": "大 / 較大 / 最大",
+          "en": "big / bigger / biggest",
+          "de": "groß / größer / am größten"
+        }
+      },
+      {
+        "pos": "klein",
+        "comp": "kleiner",
+        "sup": "kleinst",
+        "zh": {
+          "zh": "小 / 較小 / 最小",
+          "en": "small / smaller / smallest",
+          "de": "klein / kleiner / am kleinsten"
+        }
+      },
+      {
+        "pos": "mooi",
+        "comp": "mooier",
+        "sup": "mooist",
+        "zh": {
+          "zh": "美 / 較美 / 最美",
+          "en": "pretty / prettier / prettiest",
+          "de": "schön / schöner / am schönsten"
+        }
+      },
+      {
+        "pos": "goed",
+        "comp": "beter",
+        "sup": "best",
+        "zh": {
+          "zh": "好 / 較好 / 最好(不規則)",
+          "en": "good / better / best (irregular)",
+          "de": "gut / besser / am besten (unregelmäßig)"
+        }
+      }
+    ],
+    "fillBlank": [
+      {
+        "q": "De cirkel is ___ (groot).",
+        "a": [
+          "groot"
+        ]
+      },
+      {
+        "q": "Dit is een ___ (groot) cirkel.",
+        "a": [
+          "grote"
+        ]
+      },
+      {
+        "q": "Het huis is ___ (mooi).",
+        "a": [
+          "mooi"
+        ]
+      },
+      {
+        "q": "Dit is een ___ (mooi) huis.",
+        "a": [
+          "mooi"
+        ]
+      },
+      {
+        "q": "De tafel is van ___ (hout).",
+        "a": [
+          "hout"
+        ]
+      }
+    ],
+    "mc": [
+      {
+        "q": "De kat is ___.",
+        "opts": [
+          "zwart",
+          "zwarte"
+        ],
+        "a": "zwart"
+      },
+      {
+        "q": "Ik heb een ___ kat.",
+        "opts": [
+          "zwart",
+          "zwarte"
+        ],
+        "a": "zwarte"
+      },
+      {
+        "q": "Het boek is ___.",
+        "opts": [
+          "dik",
+          "dikke"
+        ],
+        "a": "dik"
+      },
+      {
+        "q": "Dit is een ___ boek.",
+        "opts": [
+          "dik",
+          "dikke"
+        ],
+        "a": "dikke"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "label": {
+      "zh": "常用名詞 A1–B1",
+      "en": "Common nouns (A1–B1)",
+      "de": "Häufige Nomen (A1–B1)"
+    },
+    "title": {
+      "zh": "常用名詞:A1 到 B1 等級",
+      "en": "Common nouns — CEFR A1 to B1",
+      "de": "Häufige Nomen — Niveau A1 bis B1"
+    },
+    "subtitle": "Veelgebruikte zelfstandige naamwoorden",
+    "note": {
+      "zh": "以下依主題分類常用名詞,並標示 CEFR 歐洲語言共同參考架構的等級(A1 基礎、A2 初級、B1 中級),方便由淺入深學習。荷蘭語名詞分為 de 詞與 het 詞兩種,沒有絕對規則,建議連同冠詞一起背下來。",
+      "en": "Common nouns below are grouped by theme and tagged with their CEFR level (A1 = beginner, A2 = elementary, B1 = intermediate) so you can progress from simple to more advanced vocabulary. Dutch nouns are either de-words or het-words — there is no absolute rule, so it is best to learn each noun together with its article.",
+      "de": "Die folgenden Nomen sind nach Themen gruppiert und mit ihrem GER-Niveau markiert (A1 = Anfänger, A2 = Grundlagen, B1 = Mittelstufe), damit du dich vom Einfachen zum Anspruchsvolleren vorarbeiten kannst. Niederländische Nomen sind entweder de-Wörter oder het-Wörter — es gibt keine absolute Regel, daher lernt man jedes Nomen am besten zusammen mit seinem Artikel."
+    },
+    "levelLegend": {
+      "title": {
+        "zh": "等級說明(CEFR)",
+        "en": "Level key (CEFR)",
+        "de": "Niveau-Erklärung (GER)"
+      },
+      "items": [
+        {
+          "zh": "<span class=\"mono\">A1</span> 基礎:最常用、初學者必備的詞彙。",
+          "en": "<span class=\"mono\">A1</span> Beginner: the most frequent, essential words for absolute beginners.",
+          "de": "<span class=\"mono\">A1</span> Anfänger: die häufigsten, unverzichtbaren Wörter für Einsteiger."
+        },
+        {
+          "zh": "<span class=\"mono\">A2</span> 初級:日常生活可以應付基本溝通的詞彙。",
+          "en": "<span class=\"mono\">A2</span> Elementary: everyday words needed for basic day-to-day communication.",
+          "de": "<span class=\"mono\">A2</span> Grundlagen: Alltagswörter für einfache Kommunikation."
+        },
+        {
+          "zh": "<span class=\"mono\">B1</span> 中級:職場、學校、醫療等較特定情境的詞彙。",
+          "en": "<span class=\"mono\">B1</span> Intermediate: more specific vocabulary for work, school, healthcare, and similar contexts.",
+          "de": "<span class=\"mono\">B1</span> Mittelstufe: spezifischeres Vokabular für Arbeit, Schule, Gesundheitswesen usw."
+        }
+      ]
+    },
+    "grammarNote": {
+      "title": {
+        "zh": "小提醒:de 詞與 het 詞",
+        "en": "Tip: de-words and het-words",
+        "de": "Tipp: de-Wörter und het-Wörter"
+      },
+      "items": [
+        {
+          "zh": "約 2/3 的荷蘭語名詞是 de 詞,1/3 是 het 詞,複數形式一律用 de(如 het kind → de kinderen)。",
+          "en": "About two-thirds of Dutch nouns are de-words and one-third are het-words; all plurals use de (e.g. het kind → de kinderen).",
+          "de": "Etwa zwei Drittel der niederländischen Nomen sind de-Wörter, ein Drittel het-Wörter; im Plural steht immer de (z. B. het kind → de kinderen)."
+        },
+        {
+          "zh": "常見不規則複數:<span class=\"mono\">het kind</span> → <span class=\"mono\">de kinderen</span>(不是 kinden)。",
+          "en": "A common irregular plural: <span class=\"mono\">het kind</span> → <span class=\"mono\">de kinderen</span> (not \"kinden\").",
+          "de": "Ein häufiger unregelmäßiger Plural: <span class=\"mono\">het kind</span> → <span class=\"mono\">de kinderen</span> (nicht „kinden\")."
+        }
+      ]
+    },
+    "vocabGroups": [
+      {
+        "header": {
+          "zh": "時間與數字 Tijd en getallen",
+          "en": "Time and numbers",
+          "de": "Zeit und Zahlen"
+        },
+        "items": [
+          {
+            "nl": "de dag",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "天、日子",
+              "en": "day",
+              "de": "Tag"
+            },
+            "ex_nl": "Het is een mooie dag.",
+            "ex_zh": {
+              "zh": "今天是美好的一天",
+              "en": "It's a beautiful day.",
+              "de": "Es ist ein schöner Tag."
+            }
+          },
+          {
+            "nl": "de week",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "星期",
+              "en": "week",
+              "de": "Woche"
+            },
+            "ex_nl": "Ik werk vijf dagen per week.",
+            "ex_zh": {
+              "zh": "我一週工作五天",
+              "en": "I work five days a week.",
+              "de": "Ich arbeite fünf Tage pro Woche."
+            }
+          },
+          {
+            "nl": "de maand",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "月",
+              "en": "month",
+              "de": "Monat"
+            },
+            "ex_nl": "Volgende maand ga ik op vakantie.",
+            "ex_zh": {
+              "zh": "下個月我要去度假",
+              "en": "Next month I'm going on vacation.",
+              "de": "Nächsten Monat mache ich Urlaub."
+            }
+          },
+          {
+            "nl": "het jaar",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "年",
+              "en": "year",
+              "de": "Jahr"
+            },
+            "ex_nl": "Dit jaar leer ik Nederlands.",
+            "ex_zh": {
+              "zh": "今年我在學荷蘭語",
+              "en": "This year I'm learning Dutch.",
+              "de": "Dieses Jahr lerne ich Niederländisch."
+            }
+          },
+          {
+            "nl": "de tijd",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "時間",
+              "en": "time",
+              "de": "Zeit"
+            },
+            "ex_nl": "Ik heb geen tijd.",
+            "ex_zh": {
+              "zh": "我沒有時間",
+              "en": "I don't have time.",
+              "de": "Ich habe keine Zeit."
+            }
+          },
+          {
+            "nl": "de klok",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "時鐘",
+              "en": "clock",
+              "de": "Uhr"
+            },
+            "ex_nl": "De klok hangt aan de muur.",
+            "ex_zh": {
+              "zh": "時鐘掛在牆上",
+              "en": "The clock hangs on the wall.",
+              "de": "Die Uhr hängt an der Wand."
+            }
+          },
+          {
+            "nl": "de ochtend",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "早上",
+              "en": "morning",
+              "de": "Morgen"
+            },
+            "ex_nl": "Ik drink koffie in de ochtend.",
+            "ex_zh": {
+              "zh": "我早上喝咖啡",
+              "en": "I drink coffee in the morning.",
+              "de": "Ich trinke morgens Kaffee."
+            }
+          },
+          {
+            "nl": "de avond",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "晚上",
+              "en": "evening",
+              "de": "Abend"
+            },
+            "ex_nl": "We eten 's avonds samen.",
+            "ex_zh": {
+              "zh": "我們晚上一起吃飯",
+              "en": "We eat together in the evening.",
+              "de": "Wir essen abends zusammen."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "身體部位 Lichaam",
+          "en": "Body parts",
+          "de": "Körperteile"
+        },
+        "items": [
+          {
+            "nl": "het hoofd",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "頭",
+              "en": "head",
+              "de": "Kopf"
+            },
+            "ex_nl": "Mijn hoofd doet pijn.",
+            "ex_zh": {
+              "zh": "我的頭很痛",
+              "en": "My head hurts.",
+              "de": "Mein Kopf tut weh."
+            }
+          },
+          {
+            "nl": "het oog",
+            "level": "A1",
+            "ctx": {
+              "zh": "複數:ogen",
+              "en": "plural: ogen",
+              "de": "Plural: ogen"
+            },
+            "zh": {
+              "zh": "眼睛",
+              "en": "eye",
+              "de": "Auge"
+            },
+            "ex_nl": "Ze heeft blauwe ogen.",
+            "ex_zh": {
+              "zh": "她有藍色的眼睛",
+              "en": "She has blue eyes.",
+              "de": "Sie hat blaue Augen."
+            }
+          },
+          {
+            "nl": "het oor",
+            "level": "A1",
+            "ctx": {
+              "zh": "複數:oren",
+              "en": "plural: oren",
+              "de": "Plural: oren"
+            },
+            "zh": {
+              "zh": "耳朵",
+              "en": "ear",
+              "de": "Ohr"
+            },
+            "ex_nl": "Hij heeft grote oren.",
+            "ex_zh": {
+              "zh": "他有大耳朵",
+              "en": "He has big ears.",
+              "de": "Er hat große Ohren."
+            }
+          },
+          {
+            "nl": "de neus",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "鼻子",
+              "en": "nose",
+              "de": "Nase"
+            },
+            "ex_nl": "Zijn neus is rood van de kou.",
+            "ex_zh": {
+              "zh": "他的鼻子因為冷而變紅",
+              "en": "His nose is red from the cold.",
+              "de": "Seine Nase ist rot vor Kälte."
+            }
+          },
+          {
+            "nl": "de mond",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "嘴巴",
+              "en": "mouth",
+              "de": "Mund"
+            },
+            "ex_nl": "Doe je mond open.",
+            "ex_zh": {
+              "zh": "張開你的嘴巴",
+              "en": "Open your mouth.",
+              "de": "Mach deinen Mund auf."
+            }
+          },
+          {
+            "nl": "de hand",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "手",
+              "en": "hand",
+              "de": "Hand"
+            },
+            "ex_nl": "Was je handen.",
+            "ex_zh": {
+              "zh": "洗你的手",
+              "en": "Wash your hands.",
+              "de": "Wasch deine Hände."
+            }
+          },
+          {
+            "nl": "de voet",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "腳",
+              "en": "foot",
+              "de": "Fuß"
+            },
+            "ex_nl": "Mijn voet doet pijn.",
+            "ex_zh": {
+              "zh": "我的腳很痛",
+              "en": "My foot hurts.",
+              "de": "Mein Fuß tut weh."
+            }
+          },
+          {
+            "nl": "de buik",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "肚子",
+              "en": "belly, stomach",
+              "de": "Bauch"
+            },
+            "ex_nl": "Ik heb buikpijn.",
+            "ex_zh": {
+              "zh": "我肚子痛",
+              "en": "I have a stomach ache.",
+              "de": "Ich habe Bauchschmerzen."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "家庭與人際 Familie en mensen",
+          "en": "Family and people",
+          "de": "Familie und Menschen"
+        },
+        "items": [
+          {
+            "nl": "de vader",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "父親",
+              "en": "father",
+              "de": "Vater"
+            },
+            "ex_nl": "Mijn vader werkt in een ziekenhuis.",
+            "ex_zh": {
+              "zh": "我爸爸在醫院工作",
+              "en": "My father works in a hospital.",
+              "de": "Mein Vater arbeitet in einem Krankenhaus."
+            }
+          },
+          {
+            "nl": "de moeder",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "母親",
+              "en": "mother",
+              "de": "Mutter"
+            },
+            "ex_nl": "Mijn moeder kookt heel goed.",
+            "ex_zh": {
+              "zh": "我媽媽很會煮飯",
+              "en": "My mother cooks very well.",
+              "de": "Meine Mutter kocht sehr gut."
+            }
+          },
+          {
+            "nl": "het kind",
+            "level": "A1",
+            "ctx": {
+              "zh": "複數:de kinderen",
+              "en": "plural: de kinderen",
+              "de": "Plural: de kinderen"
+            },
+            "zh": {
+              "zh": "小孩",
+              "en": "child",
+              "de": "Kind"
+            },
+            "ex_nl": "Het kind speelt buiten.",
+            "ex_zh": {
+              "zh": "小孩在外面玩",
+              "en": "The child is playing outside.",
+              "de": "Das Kind spielt draußen."
+            }
+          },
+          {
+            "nl": "de broer",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "兄弟",
+              "en": "brother",
+              "de": "Bruder"
+            },
+            "ex_nl": "Mijn broer woont in Utrecht.",
+            "ex_zh": {
+              "zh": "我哥哥住在烏特勒支",
+              "en": "My brother lives in Utrecht.",
+              "de": "Mein Bruder wohnt in Utrecht."
+            }
+          },
+          {
+            "nl": "de zus",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "姊妹",
+              "en": "sister",
+              "de": "Schwester"
+            },
+            "ex_nl": "Mijn zus studeert medicijnen.",
+            "ex_zh": {
+              "zh": "我姊姊在讀醫學系",
+              "en": "My sister is studying medicine.",
+              "de": "Meine Schwester studiert Medizin."
+            }
+          },
+          {
+            "nl": "de vriend(in)",
+            "level": "A1",
+            "ctx": {
+              "zh": "男/女性朋友",
+              "en": "male/female friend",
+              "de": "männlicher/weiblicher Freund"
+            },
+            "zh": {
+              "zh": "朋友",
+              "en": "friend",
+              "de": "Freund(in)"
+            },
+            "ex_nl": "Zij is mijn beste vriendin.",
+            "ex_zh": {
+              "zh": "她是我最好的朋友",
+              "en": "She is my best friend.",
+              "de": "Sie ist meine beste Freundin."
+            }
+          },
+          {
+            "nl": "de buurman/buurvrouw",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "鄰居",
+              "en": "neighbour",
+              "de": "Nachbar(in)"
+            },
+            "ex_nl": "Onze buurman is heel aardig.",
+            "ex_zh": {
+              "zh": "我們的鄰居人很好",
+              "en": "Our neighbour is very nice.",
+              "de": "Unser Nachbar ist sehr nett."
+            }
+          },
+          {
+            "nl": "de collega",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "同事",
+              "en": "colleague",
+              "de": "Kollege/Kollegin"
+            },
+            "ex_nl": "Ik ga lunchen met een collega.",
+            "ex_zh": {
+              "zh": "我要跟一位同事去吃午餐",
+              "en": "I'm having lunch with a colleague.",
+              "de": "Ich gehe mit einem Kollegen essen."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "居家用品 Het huishouden",
+          "en": "Household items",
+          "de": "Haushalt"
+        },
+        "items": [
+          {
+            "nl": "de kast",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "櫃子、衣櫥",
+              "en": "cupboard, closet",
+              "de": "Schrank"
+            },
+            "ex_nl": "De borden staan in de kast.",
+            "ex_zh": {
+              "zh": "盤子放在櫃子裡",
+              "en": "The plates are in the cupboard.",
+              "de": "Die Teller stehen im Schrank."
+            }
+          },
+          {
+            "nl": "de stoel",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "椅子",
+              "en": "chair",
+              "de": "Stuhl"
+            },
+            "ex_nl": "Deze stoel is erg comfortabel.",
+            "ex_zh": {
+              "zh": "這張椅子很舒服",
+              "en": "This chair is very comfortable.",
+              "de": "Dieser Stuhl ist sehr bequem."
+            }
+          },
+          {
+            "nl": "het bed",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "床",
+              "en": "bed",
+              "de": "Bett"
+            },
+            "ex_nl": "Het bed staat naast het raam.",
+            "ex_zh": {
+              "zh": "床在窗戶旁邊",
+              "en": "The bed is next to the window.",
+              "de": "Das Bett steht neben dem Fenster."
+            }
+          },
+          {
+            "nl": "de wasmachine",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "洗衣機",
+              "en": "washing machine",
+              "de": "Waschmaschine"
+            },
+            "ex_nl": "De wasmachine staat in de badkamer.",
+            "ex_zh": {
+              "zh": "洗衣機在浴室裡",
+              "en": "The washing machine is in the bathroom.",
+              "de": "Die Waschmaschine steht im Badezimmer."
+            }
+          },
+          {
+            "nl": "de koelkast",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "冰箱",
+              "en": "fridge",
+              "de": "Kühlschrank"
+            },
+            "ex_nl": "Er is geen melk meer in de koelkast.",
+            "ex_zh": {
+              "zh": "冰箱裡沒有牛奶了",
+              "en": "There's no more milk in the fridge.",
+              "de": "Im Kühlschrank ist keine Milch mehr."
+            }
+          },
+          {
+            "nl": "het fornuis",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "爐子",
+              "en": "stove",
+              "de": "Herd"
+            },
+            "ex_nl": "Het eten staat op het fornuis.",
+            "ex_zh": {
+              "zh": "食物在爐子上",
+              "en": "The food is on the stove.",
+              "de": "Das Essen steht auf dem Herd."
+            }
+          },
+          {
+            "nl": "de spiegel",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "鏡子",
+              "en": "mirror",
+              "de": "Spiegel"
+            },
+            "ex_nl": "Ze kijkt in de spiegel.",
+            "ex_zh": {
+              "zh": "她照著鏡子",
+              "en": "She looks in the mirror.",
+              "de": "Sie schaut in den Spiegel."
+            }
+          },
+          {
+            "nl": "het kussen",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "枕頭、坐墊",
+              "en": "pillow, cushion",
+              "de": "Kissen"
+            },
+            "ex_nl": "Het kussen is heel zacht.",
+            "ex_zh": {
+              "zh": "枕頭很軟",
+              "en": "The pillow is very soft.",
+              "de": "Das Kissen ist sehr weich."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "食物與飲料 Eten en drinken",
+          "en": "Food and drink",
+          "de": "Essen und Trinken"
+        },
+        "items": [
+          {
+            "nl": "het brood",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "麵包",
+              "en": "bread",
+              "de": "Brot"
+            },
+            "ex_nl": "Ik eet elke ochtend brood.",
+            "ex_zh": {
+              "zh": "我每天早上吃麵包",
+              "en": "I eat bread every morning.",
+              "de": "Ich esse jeden Morgen Brot."
+            }
+          },
+          {
+            "nl": "de melk",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "牛奶",
+              "en": "milk",
+              "de": "Milch"
+            },
+            "ex_nl": "Ik drink elke dag melk.",
+            "ex_zh": {
+              "zh": "我每天喝牛奶",
+              "en": "I drink milk every day.",
+              "de": "Ich trinke jeden Tag Milch."
+            }
+          },
+          {
+            "nl": "de groente",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "蔬菜",
+              "en": "vegetables",
+              "de": "Gemüse"
+            },
+            "ex_nl": "Groente is goed voor je gezondheid.",
+            "ex_zh": {
+              "zh": "蔬菜對健康有益",
+              "en": "Vegetables are good for your health.",
+              "de": "Gemüse ist gut für die Gesundheit."
+            }
+          },
+          {
+            "nl": "het fruit",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "水果",
+              "en": "fruit",
+              "de": "Obst"
+            },
+            "ex_nl": "Ik eet graag vers fruit.",
+            "ex_zh": {
+              "zh": "我喜歡吃新鮮水果",
+              "en": "I like eating fresh fruit.",
+              "de": "Ich esse gerne frisches Obst."
+            }
+          },
+          {
+            "nl": "de kaas",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "起司",
+              "en": "cheese",
+              "de": "Käse"
+            },
+            "ex_nl": "Nederlandse kaas is beroemd.",
+            "ex_zh": {
+              "zh": "荷蘭起司很有名",
+              "en": "Dutch cheese is famous.",
+              "de": "Niederländischer Käse ist berühmt."
+            }
+          },
+          {
+            "nl": "de rijst",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "米飯",
+              "en": "rice",
+              "de": "Reis"
+            },
+            "ex_nl": "We eten vanavond rijst.",
+            "ex_zh": {
+              "zh": "我們今晚吃米飯",
+              "en": "We're eating rice tonight.",
+              "de": "Wir essen heute Abend Reis."
+            }
+          },
+          {
+            "nl": "de aardappel",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "馬鈴薯",
+              "en": "potato",
+              "de": "Kartoffel"
+            },
+            "ex_nl": "Nederlanders eten veel aardappelen.",
+            "ex_zh": {
+              "zh": "荷蘭人吃很多馬鈴薯",
+              "en": "Dutch people eat a lot of potatoes.",
+              "de": "Niederländer essen viele Kartoffeln."
+            }
+          },
+          {
+            "nl": "het water",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "水",
+              "en": "water",
+              "de": "Wasser"
+            },
+            "ex_nl": "Drink veel water.",
+            "ex_zh": {
+              "zh": "多喝水",
+              "en": "Drink plenty of water.",
+              "de": "Trink viel Wasser."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "衣物 Kleding",
+          "en": "Clothing",
+          "de": "Kleidung"
+        },
+        "items": [
+          {
+            "nl": "de broek",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "褲子",
+              "en": "trousers, pants",
+              "de": "Hose"
+            },
+            "ex_nl": "Deze broek is te lang.",
+            "ex_zh": {
+              "zh": "這條褲子太長了",
+              "en": "These trousers are too long.",
+              "de": "Diese Hose ist zu lang."
+            }
+          },
+          {
+            "nl": "de jurk",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "洋裝",
+              "en": "dress",
+              "de": "Kleid"
+            },
+            "ex_nl": "Ze draagt een mooie jurk.",
+            "ex_zh": {
+              "zh": "她穿著一件漂亮的洋裝",
+              "en": "She's wearing a beautiful dress.",
+              "de": "Sie trägt ein schönes Kleid."
+            }
+          },
+          {
+            "nl": "de schoen",
+            "level": "A1",
+            "ctx": {
+              "zh": "複數:schoenen",
+              "en": "plural: schoenen",
+              "de": "Plural: schoenen"
+            },
+            "zh": {
+              "zh": "鞋子",
+              "en": "shoe",
+              "de": "Schuh"
+            },
+            "ex_nl": "Mijn schoenen zijn nat.",
+            "ex_zh": {
+              "zh": "我的鞋子濕了",
+              "en": "My shoes are wet.",
+              "de": "Meine Schuhe sind nass."
+            }
+          },
+          {
+            "nl": "de trui",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "毛衣",
+              "en": "sweater",
+              "de": "Pullover"
+            },
+            "ex_nl": "Ik draag een warme trui.",
+            "ex_zh": {
+              "zh": "我穿著一件溫暖的毛衣",
+              "en": "I'm wearing a warm sweater.",
+              "de": "Ich trage einen warmen Pullover."
+            }
+          },
+          {
+            "nl": "de hoed",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "帽子",
+              "en": "hat",
+              "de": "Hut"
+            },
+            "ex_nl": "Hij draagt altijd een hoed.",
+            "ex_zh": {
+              "zh": "他總是戴著帽子",
+              "en": "He always wears a hat.",
+              "de": "Er trägt immer einen Hut."
+            }
+          },
+          {
+            "nl": "de sjaal",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "圍巾",
+              "en": "scarf",
+              "de": "Schal"
+            },
+            "ex_nl": "In de winter draag ik een sjaal.",
+            "ex_zh": {
+              "zh": "冬天我會圍圍巾",
+              "en": "In winter I wear a scarf.",
+              "de": "Im Winter trage ich einen Schal."
+            }
+          },
+          {
+            "nl": "het overhemd",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "襯衫",
+              "en": "shirt",
+              "de": "Hemd"
+            },
+            "ex_nl": "Hij draagt een wit overhemd.",
+            "ex_zh": {
+              "zh": "他穿著一件白色襯衫",
+              "en": "He's wearing a white shirt.",
+              "de": "Er trägt ein weißes Hemd."
+            }
+          },
+          {
+            "nl": "de sok",
+            "level": "A2",
+            "ctx": {
+              "zh": "複數:sokken",
+              "en": "plural: sokken",
+              "de": "Plural: sokken"
+            },
+            "zh": {
+              "zh": "襪子",
+              "en": "sock",
+              "de": "Socke"
+            },
+            "ex_nl": "Ik kan maar één sok vinden.",
+            "ex_zh": {
+              "zh": "我只找得到一隻襪子",
+              "en": "I can only find one sock.",
+              "de": "Ich kann nur eine Socke finden."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "交通與旅行 Vervoer en reizen",
+          "en": "Transport and travel",
+          "de": "Verkehr und Reisen"
+        },
+        "items": [
+          {
+            "nl": "de trein",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "火車",
+              "en": "train",
+              "de": "Zug"
+            },
+            "ex_nl": "De trein vertrekt om acht uur.",
+            "ex_zh": {
+              "zh": "火車八點出發",
+              "en": "The train departs at eight o’clock.",
+              "de": "Der Zug fährt um acht Uhr ab."
+            }
+          },
+          {
+            "nl": "de bus",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "公車",
+              "en": "bus",
+              "de": "Bus"
+            },
+            "ex_nl": "Ik ga met de bus naar school.",
+            "ex_zh": {
+              "zh": "我搭公車去上學",
+              "en": "I go to school by bus.",
+              "de": "Ich fahre mit dem Bus zur Schule."
+            }
+          },
+          {
+            "nl": "de fiets",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "腳踏車",
+              "en": "bicycle",
+              "de": "Fahrrad"
+            },
+            "ex_nl": "Ik ga met de fiets naar mijn werk.",
+            "ex_zh": {
+              "zh": "我騎腳踏車去上班",
+              "en": "I go to work by bicycle.",
+              "de": "Ich fahre mit dem Fahrrad zur Arbeit."
+            }
+          },
+          {
+            "nl": "het vliegtuig",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "飛機",
+              "en": "airplane",
+              "de": "Flugzeug"
+            },
+            "ex_nl": "Het vliegtuig landt over tien minuten.",
+            "ex_zh": {
+              "zh": "飛機十分鐘後降落",
+              "en": "The plane lands in ten minutes.",
+              "de": "Das Flugzeug landet in zehn Minuten."
+            }
+          },
+          {
+            "nl": "de auto",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "汽車",
+              "en": "car",
+              "de": "Auto"
+            },
+            "ex_nl": "Onze auto staat buiten.",
+            "ex_zh": {
+              "zh": "我們的車停在外面",
+              "en": "Our car is parked outside.",
+              "de": "Unser Auto steht draußen."
+            }
+          },
+          {
+            "nl": "het kaartje",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "票",
+              "en": "ticket",
+              "de": "Fahrkarte"
+            },
+            "ex_nl": "Heb je een kaartje voor de trein?",
+            "ex_zh": {
+              "zh": "你有火車票嗎?",
+              "en": "Do you have a train ticket?",
+              "de": "Hast du eine Zugfahrkarte?"
+            }
+          },
+          {
+            "nl": "de reis",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "旅行、行程",
+              "en": "trip, journey",
+              "de": "Reise"
+            },
+            "ex_nl": "De reis naar Amsterdam duurt twee uur.",
+            "ex_zh": {
+              "zh": "到阿姆斯特丹的行程要兩小時",
+              "en": "The trip to Amsterdam takes two hours.",
+              "de": "Die Reise nach Amsterdam dauert zwei Stunden."
+            }
+          },
+          {
+            "nl": "het paspoort",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "護照",
+              "en": "passport",
+              "de": "Reisepass"
+            },
+            "ex_nl": "Vergeet je paspoort niet.",
+            "ex_zh": {
+              "zh": "別忘了你的護照",
+              "en": "Don't forget your passport.",
+              "de": "Vergiss deinen Reisepass nicht."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "工作與學校 Werk en school",
+          "en": "Work and school",
+          "de": "Arbeit und Schule"
+        },
+        "items": [
+          {
+            "nl": "de school",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "學校",
+              "en": "school",
+              "de": "Schule"
+            },
+            "ex_nl": "De kinderen gaan naar school.",
+            "ex_zh": {
+              "zh": "孩子們去上學",
+              "en": "The children go to school.",
+              "de": "Die Kinder gehen zur Schule."
+            }
+          },
+          {
+            "nl": "de leraar/lerares",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "老師",
+              "en": "teacher",
+              "de": "Lehrer(in)"
+            },
+            "ex_nl": "Onze lerares is heel geduldig.",
+            "ex_zh": {
+              "zh": "我們的老師很有耐心",
+              "en": "Our teacher is very patient.",
+              "de": "Unsere Lehrerin ist sehr geduldig."
+            }
+          },
+          {
+            "nl": "het huiswerk",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "家庭作業",
+              "en": "homework",
+              "de": "Hausaufgaben"
+            },
+            "ex_nl": "Ik moet nog huiswerk maken.",
+            "ex_zh": {
+              "zh": "我還要做作業",
+              "en": "I still have to do homework.",
+              "de": "Ich muss noch Hausaufgaben machen."
+            }
+          },
+          {
+            "nl": "de baan",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "工作、職位",
+              "en": "job",
+              "de": "Job, Stelle"
+            },
+            "ex_nl": "Zij heeft een nieuwe baan.",
+            "ex_zh": {
+              "zh": "她有一份新工作",
+              "en": "She has a new job.",
+              "de": "Sie hat einen neuen Job."
+            }
+          },
+          {
+            "nl": "het kantoor",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "辦公室",
+              "en": "office",
+              "de": "Büro"
+            },
+            "ex_nl": "Hij werkt op een groot kantoor.",
+            "ex_zh": {
+              "zh": "他在一間大辦公室工作",
+              "en": "He works in a big office.",
+              "de": "Er arbeitet in einem großen Büro."
+            }
+          },
+          {
+            "nl": "het examen",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "考試",
+              "en": "exam",
+              "de": "Prüfung"
+            },
+            "ex_nl": "Het examen is volgende week.",
+            "ex_zh": {
+              "zh": "考試在下週",
+              "en": "The exam is next week.",
+              "de": "Die Prüfung ist nächste Woche."
+            }
+          },
+          {
+            "nl": "de cursus",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "課程",
+              "en": "course",
+              "de": "Kurs"
+            },
+            "ex_nl": "Ik volg een cursus Nederlands.",
+            "ex_zh": {
+              "zh": "我在上一門荷蘭語課程",
+              "en": "I'm taking a Dutch course.",
+              "de": "Ich mache einen Niederländisch-Kurs."
+            }
+          },
+          {
+            "nl": "de vergadering",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "會議",
+              "en": "meeting",
+              "de": "Besprechung"
+            },
+            "ex_nl": "De vergadering begint om tien uur.",
+            "ex_zh": {
+              "zh": "會議十點開始",
+              "en": "The meeting starts at ten o’clock.",
+              "de": "Die Besprechung beginnt um zehn Uhr."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "健康與身體 Gezondheid",
+          "en": "Health",
+          "de": "Gesundheit"
+        },
+        "items": [
+          {
+            "nl": "de dokter",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "醫生",
+              "en": "doctor",
+              "de": "Arzt"
+            },
+            "ex_nl": "Ik heb een afspraak bij de dokter.",
+            "ex_zh": {
+              "zh": "我跟醫生有約診",
+              "en": "I have an appointment with the doctor.",
+              "de": "Ich habe einen Termin beim Arzt."
+            }
+          },
+          {
+            "nl": "het ziekenhuis",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "醫院",
+              "en": "hospital",
+              "de": "Krankenhaus"
+            },
+            "ex_nl": "Ze werkt in het ziekenhuis.",
+            "ex_zh": {
+              "zh": "她在醫院工作",
+              "en": "She works at the hospital.",
+              "de": "Sie arbeitet im Krankenhaus."
+            }
+          },
+          {
+            "nl": "de pijn",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "疼痛",
+              "en": "pain",
+              "de": "Schmerz"
+            },
+            "ex_nl": "Ik heb veel pijn.",
+            "ex_zh": {
+              "zh": "我很痛",
+              "en": "I'm in a lot of pain.",
+              "de": "Ich habe starke Schmerzen."
+            }
+          },
+          {
+            "nl": "het medicijn",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "藥",
+              "en": "medicine",
+              "de": "Medikament"
+            },
+            "ex_nl": "Neem dit medicijn drie keer per dag.",
+            "ex_zh": {
+              "zh": "這藥一天吃三次",
+              "en": "Take this medicine three times a day.",
+              "de": "Nimm dieses Medikament dreimal täglich."
+            }
+          },
+          {
+            "nl": "de hoofdpijn",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "頭痛",
+              "en": "headache",
+              "de": "Kopfschmerzen"
+            },
+            "ex_nl": "Ik heb erge hoofdpijn.",
+            "ex_zh": {
+              "zh": "我頭很痛",
+              "en": "I have a bad headache.",
+              "de": "Ich habe starke Kopfschmerzen."
+            }
+          },
+          {
+            "nl": "de verkoudheid",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "感冒",
+              "en": "a cold",
+              "de": "Erkältung"
+            },
+            "ex_nl": "Ik heb een verkoudheid.",
+            "ex_zh": {
+              "zh": "我感冒了",
+              "en": "I have a cold.",
+              "de": "Ich bin erkältet."
+            }
+          },
+          {
+            "nl": "de afspraak",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "約診、約會",
+              "en": "appointment",
+              "de": "Termin"
+            },
+            "ex_nl": "Mijn afspraak is om drie uur.",
+            "ex_zh": {
+              "zh": "我的約診是三點",
+              "en": "My appointment is at three o’clock.",
+              "de": "Mein Termin ist um drei Uhr."
+            }
+          },
+          {
+            "nl": "het recept",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "處方箋、食譜",
+              "en": "prescription, recipe",
+              "de": "Rezept"
+            },
+            "ex_nl": "De dokter schrijft een recept.",
+            "ex_zh": {
+              "zh": "醫生開了處方箋",
+              "en": "The doctor writes a prescription.",
+              "de": "Der Arzt stellt ein Rezept aus."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "天氣與自然 Weer en natuur",
+          "en": "Weather and nature",
+          "de": "Wetter und Natur"
+        },
+        "items": [
+          {
+            "nl": "de zon",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "太陽",
+              "en": "sun",
+              "de": "Sonne"
+            },
+            "ex_nl": "De zon schijnt vandaag.",
+            "ex_zh": {
+              "zh": "今天太陽很大",
+              "en": "The sun is shining today.",
+              "de": "Die Sonne scheint heute."
+            }
+          },
+          {
+            "nl": "de regen",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "雨",
+              "en": "rain",
+              "de": "Regen"
+            },
+            "ex_nl": "Neem een paraplu mee voor de regen.",
+            "ex_zh": {
+              "zh": "帶把傘防雨",
+              "en": "Bring an umbrella for the rain.",
+              "de": "Nimm einen Regenschirm gegen den Regen mit."
+            }
+          },
+          {
+            "nl": "de wind",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "風",
+              "en": "wind",
+              "de": "Wind"
+            },
+            "ex_nl": "De wind waait erg hard.",
+            "ex_zh": {
+              "zh": "風吹得很大",
+              "en": "The wind is blowing very hard.",
+              "de": "Der Wind weht sehr stark."
+            }
+          },
+          {
+            "nl": "de sneeuw",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "雪",
+              "en": "snow",
+              "de": "Schnee"
+            },
+            "ex_nl": "Er ligt sneeuw op de straat.",
+            "ex_zh": {
+              "zh": "街上有雪",
+              "en": "There's snow on the street.",
+              "de": "Auf der Straße liegt Schnee."
+            }
+          },
+          {
+            "nl": "de zee",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "海",
+              "en": "sea",
+              "de": "Meer"
+            },
+            "ex_nl": "We wandelen langs de zee.",
+            "ex_zh": {
+              "zh": "我們沿著海邊散步",
+              "en": "We walk along the sea.",
+              "de": "Wir spazieren am Meer entlang."
+            }
+          },
+          {
+            "nl": "het bos",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "森林",
+              "en": "forest",
+              "de": "Wald"
+            },
+            "ex_nl": "We lopen door het bos.",
+            "ex_zh": {
+              "zh": "我們穿過森林",
+              "en": "We walk through the forest.",
+              "de": "Wir gehen durch den Wald."
+            }
+          },
+          {
+            "nl": "de berg",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "山",
+              "en": "mountain",
+              "de": "Berg"
+            },
+            "ex_nl": "Die berg is heel hoog.",
+            "ex_zh": {
+              "zh": "那座山很高",
+              "en": "That mountain is very high.",
+              "de": "Der Berg ist sehr hoch."
+            }
+          },
+          {
+            "nl": "de lucht",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "天空、空氣",
+              "en": "sky, air",
+              "de": "Himmel, Luft"
+            },
+            "ex_nl": "De lucht is helder vandaag.",
+            "ex_zh": {
+              "zh": "今天天空很晴朗",
+              "en": "The sky is clear today.",
+              "de": "Der Himmel ist heute klar."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "科技 Technologie",
+          "en": "Technology",
+          "de": "Technologie"
+        },
+        "items": [
+          {
+            "nl": "de telefoon",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "電話",
+              "en": "telephone",
+              "de": "Telefon"
+            },
+            "ex_nl": "Mijn telefoon is bijna leeg.",
+            "ex_zh": {
+              "zh": "我的手機快沒電了",
+              "en": "My phone is almost out of battery.",
+              "de": "Mein Telefon ist fast leer."
+            }
+          },
+          {
+            "nl": "het internet",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "網路",
+              "en": "internet",
+              "de": "Internet"
+            },
+            "ex_nl": "Het internet werkt niet.",
+            "ex_zh": {
+              "zh": "網路不能用",
+              "en": "The internet isn't working.",
+              "de": "Das Internet funktioniert nicht."
+            }
+          },
+          {
+            "nl": "de computer",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "電腦",
+              "en": "computer",
+              "de": "Computer"
+            },
+            "ex_nl": "Ik werk op mijn computer.",
+            "ex_zh": {
+              "zh": "我在用我的電腦工作",
+              "en": "I'm working on my computer.",
+              "de": "Ich arbeite an meinem Computer."
+            }
+          },
+          {
+            "nl": "het wachtwoord",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "密碼",
+              "en": "password",
+              "de": "Passwort"
+            },
+            "ex_nl": "Ik ben mijn wachtwoord vergeten.",
+            "ex_zh": {
+              "zh": "我忘記密碼了",
+              "en": "I forgot my password.",
+              "de": "Ich habe mein Passwort vergessen."
+            }
+          },
+          {
+            "nl": "de app",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "應用程式",
+              "en": "app",
+              "de": "App"
+            },
+            "ex_nl": "Deze app is heel handig.",
+            "ex_zh": {
+              "zh": "這個應用程式很方便",
+              "en": "This app is very useful.",
+              "de": "Diese App ist sehr praktisch."
+            }
+          },
+          {
+            "nl": "het bericht",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "訊息",
+              "en": "message",
+              "de": "Nachricht"
+            },
+            "ex_nl": "Ik heb een bericht gestuurd.",
+            "ex_zh": {
+              "zh": "我傳了一則訊息",
+              "en": "I sent a message.",
+              "de": "Ich habe eine Nachricht geschickt."
+            }
+          },
+          {
+            "nl": "de batterij",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "電池",
+              "en": "battery",
+              "de": "Batterie"
+            },
+            "ex_nl": "De batterij is bijna op.",
+            "ex_zh": {
+              "zh": "電池快沒電了",
+              "en": "The battery is almost dead.",
+              "de": "Der Akku ist fast leer."
+            }
+          },
+          {
+            "nl": "het scherm",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "螢幕",
+              "en": "screen",
+              "de": "Bildschirm"
+            },
+            "ex_nl": "Het scherm is kapot.",
+            "ex_zh": {
+              "zh": "螢幕壞了",
+              "en": "The screen is broken.",
+              "de": "Der Bildschirm ist kaputt."
+            }
+          }
+        ]
+      },
+      {
+        "header": {
+          "zh": "休閒與嗜好 Vrije tijd en hobby's",
+          "en": "Free time and hobbies",
+          "de": "Freizeit und Hobbys"
+        },
+        "items": [
+          {
+            "nl": "de sport",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "運動",
+              "en": "sport",
+              "de": "Sport"
+            },
+            "ex_nl": "Ik hou van sport.",
+            "ex_zh": {
+              "zh": "我喜歡運動",
+              "en": "I like sports.",
+              "de": "Ich mag Sport."
+            }
+          },
+          {
+            "nl": "de film",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "電影",
+              "en": "movie",
+              "de": "Film"
+            },
+            "ex_nl": "We kijken vanavond een film.",
+            "ex_zh": {
+              "zh": "我們今晚要看一部電影",
+              "en": "We're watching a movie tonight.",
+              "de": "Wir schauen heute Abend einen Film."
+            }
+          },
+          {
+            "nl": "het boek",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "書",
+              "en": "book",
+              "de": "Buch"
+            },
+            "ex_nl": "Dit boek is heel spannend.",
+            "ex_zh": {
+              "zh": "這本書很刺激",
+              "en": "This book is very exciting.",
+              "de": "Dieses Buch ist sehr spannend."
+            }
+          },
+          {
+            "nl": "de muziek",
+            "level": "A1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "音樂",
+              "en": "music",
+              "de": "Musik"
+            },
+            "ex_nl": "Ik luister graag naar muziek.",
+            "ex_zh": {
+              "zh": "我喜歡聽音樂",
+              "en": "I like listening to music.",
+              "de": "Ich höre gerne Musik."
+            }
+          },
+          {
+            "nl": "het spel",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "遊戲",
+              "en": "game",
+              "de": "Spiel"
+            },
+            "ex_nl": "De kinderen spelen een spel.",
+            "ex_zh": {
+              "zh": "孩子們在玩遊戲",
+              "en": "The children are playing a game.",
+              "de": "Die Kinder spielen ein Spiel."
+            }
+          },
+          {
+            "nl": "de vakantie",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "假期",
+              "en": "vacation",
+              "de": "Urlaub"
+            },
+            "ex_nl": "We gaan op vakantie naar Spanje.",
+            "ex_zh": {
+              "zh": "我們要去西班牙度假",
+              "en": "We're going on vacation to Spain.",
+              "de": "Wir machen Urlaub in Spanien."
+            }
+          },
+          {
+            "nl": "het feest",
+            "level": "A2",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "派對、慶祝活動",
+              "en": "party, celebration",
+              "de": "Fest, Party"
+            },
+            "ex_nl": "Ze geeft een feest voor haar verjaardag.",
+            "ex_zh": {
+              "zh": "她為她的生日辦了一場派對",
+              "en": "She's throwing a party for her birthday.",
+              "de": "Sie gibt eine Party für ihren Geburtstag."
+            }
+          },
+          {
+            "nl": "de wedstrijd",
+            "level": "B1",
+            "ctx": {
+              "zh": "",
+              "en": "",
+              "de": ""
+            },
+            "zh": {
+              "zh": "比賽",
+              "en": "competition, match",
+              "de": "Wettbewerb"
+            },
+            "ex_nl": "De wedstrijd begint om acht uur.",
+            "ex_zh": {
+              "zh": "比賽八點開始",
+              "en": "The match starts at eight o’clock.",
+              "de": "Das Spiel beginnt um acht Uhr."
+            }
+          }
+        ]
+      }
+    ],
+    "fillBlank": [
+      {
+        "q": "___ vader werkt in een kantoor. (de/het)",
+        "a": [
+          "de"
+        ]
+      },
+      {
+        "q": "___ kind speelt buiten. (de/het)",
+        "a": [
+          "het"
+        ]
+      },
+      {
+        "q": "___ brood is vers. (de/het)",
+        "a": [
+          "het"
+        ]
+      },
+      {
+        "q": "___ auto is nieuw. (de/het)",
+        "a": [
+          "de"
+        ]
+      },
+      {
+        "q": "___ ziekenhuis is groot. (de/het)",
+        "a": [
+          "het"
+        ]
+      }
+    ],
+    "mc": [
+      {
+        "q": "___ school",
+        "opts": [
+          "de",
+          "het"
+        ],
+        "a": "de"
+      },
+      {
+        "q": "___ bed",
+        "opts": [
+          "de",
+          "het"
+        ],
+        "a": "het"
+      },
+      {
+        "q": "___ computer",
+        "opts": [
+          "de",
+          "het"
+        ],
+        "a": "de"
+      },
+      {
+        "q": "___ vliegtuig",
+        "opts": [
+          "de",
+          "het"
+        ],
+        "a": "het"
+      }
+    ]
+  },
+  {
+  id:10, label:{zh:'情緒表達',en:'Expressing emotions',de:'Gefühle ausdrücken'},
+  title:{zh:'情緒表達',en:'Expressing emotions',de:'Gefühle ausdrücken'}, subtitle:'Emoties uitdrukken',
+  note:{
+    zh:'學會用荷蘭語描述心情與感受,就能聊聊「你今天感覺如何?」。情緒詞大多是形容詞,常搭配 zijn(是)或 voelen(感覺)使用。',
+    en:'Once you can describe moods and feelings in Dutch, you can talk about "how are you feeling today?" Emotion words are mostly adjectives, usually used with zijn (to be) or voelen (to feel).',
+    de:'Sobald du Stimmungen und Gefühle auf Niederländisch beschreiben kannst, kannst du über „Wie fühlst du dich heute?" sprechen. Gefühlswörter sind meist Adjektive und werden meist mit zijn (sein) oder voelen (fühlen) verwendet.'
+  },
+  grammarNote:{
+    title:{zh:'文法重點:表達情緒的句型', en:'Grammar focus: sentence patterns for emotions', de:'Grammatikschwerpunkt: Satzmuster für Gefühle'},
+    items:[
+      {zh:'最常見的問法:<span class="mono">Hoe voel je je?</span>(你感覺如何?)回答:<span class="mono">Ik voel me blij.</span>(我感覺很開心。)', en:'The most common question: <span class="mono">Hoe voel je je?</span> (How do you feel?) Answer: <span class="mono">Ik voel me blij.</span> (I feel happy.)', de:'Die häufigste Frage: <span class="mono">Hoe voel je je?</span> (Wie fühlst du dich?) Antwort: <span class="mono">Ik voel me blij.</span> (Ich fühle mich glücklich.)'},
+      {zh:'也可以直接用 zijn(是):<span class="mono">Ik ben moe.</span>(我很累。)兩種說法都很常見。', en:'You can also use zijn (to be) directly: <span class="mono">Ik ben moe.</span> (I am tired.) Both forms are very common.', de:'Man kann auch direkt zijn (sein) verwenden: <span class="mono">Ik ben moe.</span> (Ich bin müde.) Beide Formen sind sehr gebräuchlich.'},
+      {zh:'情緒形容詞在表語用法時不加 -e(見單元8文法重點),但修飾名詞時要加:<span class="mono">Ik ben blij.</span> vs <span class="mono">een blije jongen</span>(一個開心的男孩)。', en:'Emotion adjectives take no -e in predicative use (see the Unit 8 grammar note), but do add -e when modifying a noun: <span class="mono">Ik ben blij.</span> vs <span class="mono">een blije jongen</span> (a happy boy).', de:'Gefühlsadjektive bekommen in prädikativer Verwendung kein -e (siehe Grammatik-Box in Einheit 8), aber vor einem Nomen schon: <span class="mono">Ik ben blij.</span> vs. <span class="mono">een blije jongen</span> (ein glücklicher Junge).'},
+      {zh:'用 <span class="mono">omdat</span>(因為)說明原因:<span class="mono">Ik ben boos omdat hij te laat is.</span>(我在生氣,因為他遲到了。)', en:'Use <span class="mono">omdat</span> (because) to give a reason: <span class="mono">Ik ben boos omdat hij te laat is.</span> (I am angry because he is late.)', de:'Mit <span class="mono">omdat</span> (weil) gibt man einen Grund an: <span class="mono">Ik ben boos omdat hij te laat is.</span> (Ich bin wütend, weil er zu spät ist.)'}
+    ]
+  },
+  shapeWidget:[
+    {id:'blij_face', svg:'<svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#E8B368"/><circle cx="28" cy="34" r="3.5" fill="#12283F"/><circle cx="52" cy="34" r="3.5" fill="#12283F"/><path d="M24 48 Q40 62 56 48" stroke="#12283F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>', under:{zh:'blij',en:'blij',de:'blij'}, nl:'Hij is blij.', zh:{zh:'他很開心。',en:'He is happy.',de:'Er ist glücklich.'}},
+    {id:'verdrietig_face', svg:'<svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#5A8FBF"/><circle cx="28" cy="36" r="3.5" fill="#12283F"/><circle cx="52" cy="36" r="3.5" fill="#12283F"/><path d="M24 56 Q40 44 56 56" stroke="#12283F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>', under:{zh:'verdrietig',en:'verdrietig',de:'verdrietig'}, nl:'Zij is verdrietig.', zh:{zh:'她很難過。',en:'She is sad.',de:'Sie ist traurig.'}},
+    {id:'boos_face', svg:'<svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#B8503E"/><path d="M22 28 L34 33" stroke="#12283F" stroke-width="3" stroke-linecap="round"/><path d="M58 28 L46 33" stroke="#12283F" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="38" r="3" fill="#12283F"/><circle cx="52" cy="38" r="3" fill="#12283F"/><path d="M26 54 Q40 48 54 54" stroke="#12283F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>', under:{zh:'boos',en:'boos',de:'boos'}, nl:'Hij is boos.', zh:{zh:'他在生氣。',en:'He is angry.',de:'Er ist wütend.'}},
+    {id:'bang_face', svg:'<svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#D4B23E"/><circle cx="28" cy="35" r="5.5" fill="#12283F"/><circle cx="52" cy="35" r="5.5" fill="#12283F"/><ellipse cx="40" cy="54" rx="7" ry="9" fill="#12283F"/></svg>', under:{zh:'bang',en:'bang',de:'bang'}, nl:'Het kind is bang.', zh:{zh:'小孩很害怕。',en:'The child is afraid.',de:'Das Kind hat Angst.'}},
+    {id:'verrast_face', svg:'<svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#3F7D5C"/><circle cx="28" cy="32" r="4" fill="#12283F"/><circle cx="52" cy="32" r="4" fill="#12283F"/><circle cx="40" cy="52" r="8" fill="#12283F"/></svg>', under:{zh:'verrast',en:'verrast',de:'verrast'}, nl:'Ze is verrast.', zh:{zh:'她很驚訝。',en:'She is surprised.',de:'Sie ist überrascht.'}},
+    {id:'moe_face', svg:'<svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#8CA0B4"/><line x1="23" y1="35" x2="33" y2="35" stroke="#12283F" stroke-width="3" stroke-linecap="round"/><line x1="47" y1="35" x2="57" y2="35" stroke="#12283F" stroke-width="3" stroke-linecap="round"/><line x1="27" y1="54" x2="53" y2="54" stroke="#12283F" stroke-width="3" stroke-linecap="round"/></svg>', under:{zh:'moe',en:'moe',de:'moe'}, nl:'Ik ben moe.', zh:{zh:'我很累。',en:'I am tired.',de:'Ich bin müde.'}}
   ],
-  compass:{items:[['noord',{zh:'北',en:'north',de:'Nord'}],['zuid',{zh:'南',en:'south',de:'Süd'}],['oost',{zh:'東',en:'east',de:'Ost'}],['west',{zh:'西',en:'west',de:'West'}]], ex_nl:'Het ligt ten noorden van de stad.', ex_zh:{zh:'它位於城市以北',en:"It's located north of the city.",de:'Es liegt nördlich der Stadt.'}}
-},
-{
-  id:5, label:{zh:'場所名詞',en:'Places',de:'Orte'},
-  title:{zh:'場所名詞',en:'Places and spaces',de:'Orte und Räume'}, subtitle:'Plaatsen en ruimtes',
-  note:{zh:'',en:'',de:''},
-  categories:[
-    {name:{zh:'房屋內部',en:'Inside the house',de:'Im Haus'}, items:[
-      ['de woonkamer',{zh:'客廳',en:'living room',de:'Wohnzimmer'}],
-      ['de slaapkamer',{zh:'臥室',en:'bedroom',de:'Schlafzimmer'}],
-      ['de keuken',{zh:'廚房',en:'kitchen',de:'Küche'}],
-      ['de badkamer',{zh:'浴室',en:'bathroom',de:'Badezimmer'}],
-      ['de zolder',{zh:'閣樓',en:'attic',de:'Dachboden'}],
-      ['de kelder',{zh:'地下室',en:'basement, cellar',de:'Keller'}],
-      ['de gang',{zh:'走廊',en:'hallway',de:'Flur'}],
-      ['de tuin',{zh:'花園',en:'garden',de:'Garten'}]
+  vocabGroups:[
+    { header:{zh:'基本情緒 Basisemoties',en:'Basic emotions',de:'Grundgefühle'}, items:[
+      {nl:'blij', level:'A1', ctx:{zh:'',en:'',de:''}, zh:{zh:'開心的',en:'happy',de:'glücklich'}, ex_nl:'Ik ben heel blij vandaag.', ex_zh:{zh:'我今天很開心',en:'I am very happy today.',de:'Ich bin heute sehr glücklich.'}},
+      {nl:'verdrietig', level:'A1', ctx:{zh:'',en:'',de:''}, zh:{zh:'難過的',en:'sad',de:'traurig'}, ex_nl:'Ze is verdrietig omdat haar kat ziek is.', ex_zh:{zh:'她很難過因為她的貓生病了',en:'She is sad because her cat is sick.',de:'Sie ist traurig, weil ihre Katze krank ist.'}},
+      {nl:'boos', level:'A1', ctx:{zh:'',en:'',de:''}, zh:{zh:'生氣的',en:'angry',de:'wütend'}, ex_nl:'Hij is boos op zijn broer.', ex_zh:{zh:'他在生他哥哥的氣',en:'He is angry with his brother.',de:'Er ist wütend auf seinen Bruder.'}},
+      {nl:'bang', level:'A1', ctx:{zh:'',en:'',de:''}, zh:{zh:'害怕的',en:'afraid, scared',de:'ängstlich'}, ex_nl:'Het kind is bang in het donker.', ex_zh:{zh:'小孩在黑暗中會害怕',en:'The child is afraid of the dark.',de:'Das Kind hat Angst im Dunkeln.'}},
+      {nl:'verrast', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'驚訝的',en:'surprised',de:'überrascht'}, ex_nl:'Ik was verrast door het cadeau.', ex_zh:{zh:'我對這份禮物感到驚訝',en:'I was surprised by the gift.',de:'Ich war überrascht von dem Geschenk.'}},
+      {nl:'moe', level:'A1', ctx:{zh:'',en:'',de:''}, zh:{zh:'累的',en:'tired',de:'müde'}, ex_nl:'Ik ben moe na het werk.', ex_zh:{zh:'下班後我很累',en:"I'm tired after work.",de:'Ich bin nach der Arbeit müde.'}}
     ]},
-    {name:{zh:'城市中',en:'In the city',de:'In der Stadt'}, items:[
-      ['de straat',{zh:'街道',en:'street',de:'Straße'}],
-      ['het plein',{zh:'廣場',en:'square',de:'Platz'}],
-      ['de winkel',{zh:'商店',en:'shop',de:'Geschäft'}],
-      ['het station',{zh:'車站',en:'station',de:'Bahnhof'}],
-      ['de brug',{zh:'橋',en:'bridge',de:'Brücke'}],
-      ['de hoek',{zh:'轉角',en:'corner',de:'Ecke'}],
-      ['het gebouw',{zh:'建築物',en:'building',de:'Gebäude'}]
+    { header:{zh:'正向情緒 Positieve gevoelens',en:'Positive feelings',de:'Positive Gefühle'}, items:[
+      {nl:'gelukkig', level:'A1', ctx:{zh:'',en:'',de:''}, zh:{zh:'幸福的',en:'happy, fortunate',de:'glücklich'}, ex_nl:'Zij voelt zich gelukkig met haar nieuwe baan.', ex_zh:{zh:'她對新工作感到很幸福',en:'She feels happy with her new job.',de:'Sie fühlt sich glücklich mit ihrem neuen Job.'}},
+      {nl:'trots', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'驕傲的',en:'proud',de:'stolz'}, ex_nl:'Mijn ouders zijn trots op mij.', ex_zh:{zh:'我的父母以我為榮',en:'My parents are proud of me.',de:'Meine Eltern sind stolz auf mich.'}},
+      {nl:'opgewonden', level:'B1', ctx:{zh:'',en:'',de:''}, zh:{zh:'興奮的',en:'excited',de:'aufgeregt'}, ex_nl:'De kinderen zijn opgewonden voor het feest.', ex_zh:{zh:'孩子們對派對感到興奮',en:'The children are excited about the party.',de:'Die Kinder sind aufgeregt wegen der Party.'}},
+      {nl:'tevreden', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'滿意的',en:'satisfied, content',de:'zufrieden'}, ex_nl:'Ik ben tevreden met het resultaat.', ex_zh:{zh:'我對結果感到滿意',en:'I am satisfied with the result.',de:'Ich bin mit dem Ergebnis zufrieden.'}},
+      {nl:'dankbaar', level:'B1', ctx:{zh:'',en:'',de:''}, zh:{zh:'感激的',en:'grateful',de:'dankbar'}, ex_nl:'Ik ben je heel dankbaar voor je hulp.', ex_zh:{zh:'我非常感謝你的幫助',en:'I am very grateful for your help.',de:'Ich bin dir sehr dankbar für deine Hilfe.'}},
+      {nl:'ontspannen', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'放鬆的',en:'relaxed',de:'entspannt'}, ex_nl:'Na de vakantie voel ik me ontspannen.', ex_zh:{zh:'度假後我感到很放鬆',en:'After the vacation I feel relaxed.',de:'Nach dem Urlaub fühle ich mich entspannt.'}}
+    ]},
+    { header:{zh:'負向情緒 Negatieve gevoelens',en:'Negative feelings',de:'Negative Gefühle'}, items:[
+      {nl:'teleurgesteld', level:'B1', ctx:{zh:'',en:'',de:''}, zh:{zh:'失望的',en:'disappointed',de:'enttäuscht'}, ex_nl:'Hij is teleurgesteld over zijn cijfer.', ex_zh:{zh:'他對他的成績感到失望',en:'He is disappointed about his grade.',de:'Er ist enttäuscht über seine Note.'}},
+      {nl:'jaloers', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'嫉妒的',en:'jealous',de:'eifersüchtig'}, ex_nl:'Ze is jaloers op haar zus.', ex_zh:{zh:'她嫉妒她姊姊',en:'She is jealous of her sister.',de:'Sie ist eifersüchtig auf ihre Schwester.'}},
+      {nl:'eenzaam', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'孤單的',en:'lonely',de:'einsam'}, ex_nl:'Hij voelt zich eenzaam in de nieuwe stad.', ex_zh:{zh:'他在新城市感到孤單',en:'He feels lonely in the new city.',de:'Er fühlt sich einsam in der neuen Stadt.'}},
+      {nl:'gefrustreerd', level:'B1', ctx:{zh:'',en:'',de:''}, zh:{zh:'挫折的',en:'frustrated',de:'frustriert'}, ex_nl:'Ik ben gefrustreerd door het slechte internet.', ex_zh:{zh:'糟糕的網路讓我很挫折',en:"I'm frustrated by the bad internet.",de:'Ich bin frustriert wegen des schlechten Internets.'}},
+      {nl:'bezorgd', level:'A2', ctx:{zh:'',en:'',de:''}, zh:{zh:'擔心的',en:'worried',de:'besorgt'}, ex_nl:'Mijn moeder is bezorgd over mijn gezondheid.', ex_zh:{zh:'我媽媽擔心我的健康',en:'My mother is worried about my health.',de:'Meine Mutter macht sich Sorgen um meine Gesundheit.'}},
+      {nl:'beschaamd', level:'B1', ctx:{zh:'',en:'',de:''}, zh:{zh:'羞愧的',en:'ashamed',de:'beschämt'}, ex_nl:'Hij voelde zich beschaamd na de fout.', ex_zh:{zh:'他犯錯後感到羞愧',en:'He felt ashamed after the mistake.',de:'Er fühlte sich beschämt nach dem Fehler.'}}
+    ]},
+    { header:{zh:'情緒動詞 Werkwoorden voor emoties',en:'Emotion verbs',de:'Gefühlsverben'}, items:[
+      {nl:'huilen', level:'A1', ctx:{zh:'哭',en:'to cry',de:'weinen'}, zh:{zh:'哭',en:'to cry',de:'weinen'}, ex_nl:'Het kind huilt omdat het pijn heeft.', ex_zh:{zh:'小孩因為痛而哭',en:'The child is crying because it hurts.',de:'Das Kind weint, weil es wehtut.'}},
+      {nl:'lachen', level:'A1', ctx:{zh:'笑',en:'to laugh',de:'lachen'}, zh:{zh:'笑',en:'to laugh',de:'lachen'}, ex_nl:'We moesten allemaal lachen om de grap.', ex_zh:{zh:'我們都被那個笑話逗笑了',en:'We all had to laugh at the joke.',de:'Wir mussten alle über den Witz lachen.'}},
+      {nl:'glimlachen', level:'A2', ctx:{zh:'微笑',en:'to smile',de:'lächeln'}, zh:{zh:'微笑',en:'to smile',de:'lächeln'}, ex_nl:'Ze glimlacht altijd naar iedereen.', ex_zh:{zh:'她總是對每個人微笑',en:'She always smiles at everyone.',de:'Sie lächelt immer jeden an.'}},
+      {nl:'zuchten', level:'B1', ctx:{zh:'嘆氣',en:'to sigh',de:'seufzen'}, zh:{zh:'嘆氣',en:'to sigh',de:'seufzen'}, ex_nl:'Hij zuchtte diep na een lange dag.', ex_zh:{zh:'漫長的一天後他深深嘆了口氣',en:'He sighed deeply after a long day.',de:'Er seufzte tief nach einem langen Tag.'}},
+      {nl:'blozen', level:'B1', ctx:{zh:'臉紅',en:'to blush',de:'erröten'}, zh:{zh:'臉紅',en:'to blush',de:'erröten'}, ex_nl:'Ze bloosde toen hij haar complimenteerde.', ex_zh:{zh:'當他稱讚她時她臉紅了',en:'She blushed when he complimented her.',de:'Sie errötete, als er ihr ein Kompliment machte.'}},
+      {nl:'schrikken', level:'A2', ctx:{zh:'嚇一跳',en:'to be startled',de:'erschrecken'}, zh:{zh:'嚇一跳',en:'to be startled',de:'erschrecken'}, ex_nl:'Ik schrok van het harde geluid.', ex_zh:{zh:'那個巨大的聲音把我嚇了一跳',en:'I was startled by the loud noise.',de:'Ich erschrak über das laute Geräusch.'}}
     ]}
   ],
-  exampleSentence:{nl:'Mijn kamer ligt boven de keuken, naast de badkamer.', zh:{zh:'我的房間在廚房上方,浴室旁邊',en:'My room is above the kitchen, next to the bathroom.',de:'Mein Zimmer liegt über der Küche, neben dem Badezimmer.'}}
-},
-{
-  id:6, label:{zh:'核心句型',en:'Key patterns',de:'Kernsätze'},
-  title:{zh:'核心句型',en:'Key sentence patterns',de:'Wichtige Satzmuster'}, subtitle:'Kernzinnen',
-  note:{zh:'',en:'',de:''},
-  verbs:[
-    {name:'liggen', use:{zh:'躺/平放',en:'lying down, flat',de:'liegend, flach'}, hint:{zh:'書、地毯、躺著的人',en:'books, rugs, people lying down',de:'Bücher, Teppiche, liegende Personen'}, ex:'Het boek ligt op tafel.'},
-    {name:'staan', use:{zh:'站立',en:'standing, upright',de:'stehend, aufrecht'}, hint:{zh:'瓶子、家具、站著的人',en:'bottles, furniture, standing people',de:'Flaschen, Möbel, stehende Personen'}, ex:'De fles staat in de kast.'},
-    {name:'zitten', use:{zh:'在裡面/坐',en:'contained inside / sitting',de:'enthalten in etwas / sitzend'}, hint:{zh:'錢在錢包裡、坐著的人',en:'money in a wallet, seated people',de:'Geld in einer Geldbörse, sitzende Personen'}, ex:'Het geld zit in mijn portemonnee.'},
-    {name:'hangen', use:{zh:'懸掛',en:'hanging',de:'hängend'}, hint:{zh:'畫、燈',en:'paintings, lamps',de:'Gemälde, Lampen'}, ex:'De jas hangt aan de kapstok.'}
-  ],
-  existSentences:[
-    {nl:'Er is een park in de buurt.', zh:{zh:'附近有個公園',en:'There is a park nearby.',de:'In der Nähe gibt es einen Park.'}},
-    {nl:'Er zijn twee scholen in dit dorp.', zh:{zh:'這個村子裡有兩所學校',en:'There are two schools in this village.',de:'In diesem Dorf gibt es zwei Schulen.'}}
-  ]
-},
-{
-  id:7, label:{zh:'綜合練習',en:'Practice',de:'Übungen'},
-  title:{zh:'綜合練習',en:'Practice exercises',de:'Übungen'}, subtitle:'Oefeningen',
-  note:{zh:'',en:'',de:''},
   fillBlank:[
-    {q:'Het schilderij hangt ___ de muur.', a:['aan']},
-    {q:'De kat slaapt ___ het bed.', a:['onder','op']},
-    {q:'De supermarkt is ___ de bakker en de bank.', a:['tussen']},
-    {q:'Mijn huis staat ___ de rivier.', a:['aan']},
-    {q:'Wij wonen ___ Rotterdam.', a:['in']}
+    {q:'Ik ben heel ___ vandaag. (blij)', a:['blij']},
+    {q:'Dit is een ___ jongen. (blij)', a:['blije']},
+    {q:'Zij is ___ over haar cijfer. (teleurgesteld)', a:['teleurgesteld']},
+    {q:'Hij is boos ___ zijn broer. (op/omdat)', a:['op']},
+    {q:'Ik ben boos ___ hij te laat is. (op/omdat)', a:['omdat']}
   ],
   mc:[
-    {q:'De lamp ___ boven de tafel.', opts:['hangt','ligt','staat'], a:'hangt'},
-    {q:'Mijn sleutels ___ in mijn tas.', opts:['hangen','zitten','staan'], a:'zitten'},
-    {q:'De krant ___ op de bank.', opts:['ligt','hangt','zit'], a:'ligt'},
-    {q:'De fles wijn ___ in de koelkast.', opts:['ligt','staat','hangt'], a:'staat'}
-  ],
-  freeExample:'In mijn kamer staat een bureau naast het raam. Boven het bureau hangt een lamp. Onder het bed liggen mijn schoenen...',
-  dialogue:[
-    {who:'A', text:'Pardon, waar is het station?', tr:{zh:'不好意思,請問車站在哪裡?',en:'Excuse me, where is the station?',de:'Entschuldigung, wo ist der Bahnhof?'}},
-    {who:'B', text:'Ga rechtdoor, sla bij de kerk linksaf, en het station is tegenover de bank.', tr:{zh:'直走,在教堂左轉,車站就在銀行對面。',en:'Go straight ahead, turn left at the church, and the station is opposite the bank.',de:'Geh geradeaus, bieg bei der Kirche links ab, und der Bahnhof liegt gegenüber der Bank.'}}
-  ],
-  advice:[
-    {zh:'先教 in/op/aan 的核心區別,這是荷蘭語學習者最常出錯的地方,建議搭配實物或教室空間直接示範。', en:'Start with the core in/op/aan distinction — the most common mistake for Dutch learners. Demonstrate with real objects or the classroom itself.', de:'Beginne mit dem Kernunterschied zwischen in/op/aan – dem häufigsten Fehler bei Niederländisch-Lernenden. Zeige es an echten Gegenständen oder im Klassenraum.'},
-    {zh:'liggen/staan/zitten/hangen 系統是荷蘭語空間描述的獨特之處(中文沒有對應區分),需要額外時間反覆練習與圖片配對。', en:'The liggen/staan/zitten/hangen system is unique to Dutch spatial description and has no direct equivalent, so it needs extra practice time with picture-matching.', de:'Das System liggen/staan/zitten/hangen ist eine Besonderheit der niederländischen Raumbeschreibung und braucht zusätzliche Übungszeit mit Bildzuordnung.'},
-    {zh:'使用教室實景作為教具:讓學生描述書包、桌椅、窗戶的相對位置。', en:'Use the classroom itself as a teaching aid: have students describe the relative position of bags, desks, chairs, and windows.', de:'Nutze den Klassenraum selbst als Anschauungsmaterial: Lass Studierende die relative Lage von Taschen, Tischen, Stühlen und Fenstern beschreiben.'},
-    {zh:'進階可加入地圖與問路情境,結合單元4、5、6 做角色扮演。', en:'For advanced practice, add maps and asking-for-directions scenarios, combining Units 4, 5, and 6 in role-play.', de:'Für Fortgeschrittene: Karten und Wegbeschreibungs-Situationen hinzufügen, Einheiten 4, 5, 6 im Rollenspiel kombinieren.'},
-    {zh:'建議搭配聽力材料(如荷蘭語問路對話錄音)加強真實情境理解。', en:'Recommend pairing with listening material (e.g. recordings of Dutch direction-asking dialogues) to reinforce real-world comprehension.', de:'Empfehlenswert: Hörmaterial (z. B. Aufnahmen von Wegbeschreibungen) zur Vertiefung des Verständnisses einsetzen.'}
+    {q:'Hoe voel je je? Ik voel me ___.', opts:['blij','blije'], a:'blij'},
+    {q:'Zij is een ___ meisje.', opts:['trots','trotse'], a:'trotse'},
+    {q:'Wij zijn ___ met het resultaat.', opts:['tevreden','tevredene'], a:'tevreden'},
+    {q:'Het kind ___ omdat het bang is.', opts:['huilt','huilen'], a:'huilt'}
   ]
-}
+  }
 ];
 
 document.querySelectorAll('.hotspot').forEach(el=>{
@@ -690,6 +5137,21 @@ function renderRoomCaption(id){
     <div class="prep-tag">${d.tag}</div>
     <div class="nl-line mono">${d.nl}${speakBtn(d.nl, true)}</div>
     <div class="zh-line tr">${t(d.text)}</div>`;
+}
+
+function renderShapeCaption(id){
+  const el = document.getElementById('shapeCaption');
+  if(!el) return;
+  // find shape def from units data
+  let d = null;
+  units.forEach(u=>{ if(u.shapeWidget){ const found = u.shapeWidget.find(s=>s.id===id); if(found) d = found; } });
+  if(!d) return;
+  el.innerHTML = `
+    <div class="nl-line-light mono">${d.nl}${speakBtn(d.nl)}</div>
+    <div class="zh-line-light tr">${t(d.zh)}</div>`;
+  document.querySelectorAll('.shape-item').forEach(s=>s.classList.remove('selected'));
+  const activeEl = document.querySelector(`.shape-item[data-shape-id="${id}"]`);
+  if(activeEl) activeEl.classList.add('selected');
 }
 
 document.querySelectorAll('.lang-btn').forEach(btn=>{
@@ -743,7 +5205,6 @@ function vocabGrid(vocab){
         <div class="flip-face flip-front">
           <div class="nl">${v.nl}${speakBtn(v.nl.split(' / ')[0].split('...')[0])}</div>
           <div class="ctx tr">${t(v.ctx)}</div>
-          <div class="flip-hint tr">${t(UI.flipHintFront)}</div>
         </div>
         <div class="flip-face flip-back">
           <div class="zh tr">${t(v.zh)}</div>
@@ -768,6 +5229,50 @@ function renderAll(activeId){
     </div>`;
 
     if(u.vocab) html += vocabGrid(u.vocab);
+
+    if(u.vocabGroups){
+      u.vocabGroups.forEach(g=>{
+        html += `<div class="cat-name tr" style="margin:22px 0 6px;">${t(g.header)}</div>`;
+        html += vocabGrid(g.items);
+      });
+    }
+
+    if(u.shapeWidget){
+      html += `<div class="ex-block">
+        <div class="ex-title tr">${t(UI.shapeWidgetTitle)}</div>
+        <div class="ex-instr tr">${t(UI.shapeWidgetInstr)}</div>
+        <div class="shape-row">
+          ${u.shapeWidget.map(s=>`
+            <div class="shape-item" data-shape-id="${s.id}" onclick="renderShapeCaption('${s.id}')">
+              ${s.svg}
+              <div class="shape-under mono">${t(s.under)}</div>
+            </div>`).join('')}
+        </div>
+        <div class="shape-caption" id="shapeCaption"><div class="hint tr">${t(UI.shapeWidgetHint)}</div></div>
+      </div>`;
+    }
+
+    if(u.grammarNote){
+      html += `<div class="note-box"><h4 class="tr">${t(u.grammarNote.title)}</h4><ul class="tr">
+        ${u.grammarNote.items.map(i=>`<li>${t(i)}</li>`).join('')}
+      </ul></div>`;
+    }
+
+    if(u.comparatives){
+      html += `<div class="note-box"><h4 class="tr">${t(UI.comparativeTitle)}</h4>
+        <div class="comp-table">
+          ${u.comparatives.map(c=>`
+            <div class="comp-row">
+              <span class="mono comp-word">${c.pos}${speakBtn(c.pos)}</span>
+              <span class="comp-arrow">→</span>
+              <span class="mono comp-word">${c.comp}${speakBtn(c.comp)}</span>
+              <span class="comp-arrow">→</span>
+              <span class="mono comp-word">${c.sup}${speakBtn(c.sup)}</span>
+              <span class="tr comp-zh">${t(c.zh)}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
 
     if(u.pitfalls){
       html += `<div class="note-box"><h4 class="tr">${t(u.pitfalls.title)}</h4><ul class="tr">${u.pitfalls.items.map(i=>`<li><span class="mono">${i.nl}</span>${speakBtn(i.nl)} — ${t(i.zh)}</li>`).join('')}</ul></div>`;
