@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>荷蘭文母音發音教材</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#FDFDFB;
+  --black:#111111;
+  --red:#D4082A;
+  --blue:#1B4FA0;
+  --yellow:#F5C400;
+  --gray:#EAE7DF;
+  --line:6px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--white);
+  color:var(--black);
+  font-family:'Inter',"PingFang TC","Microsoft JhengHei",sans-serif;
+  line-height:1.6;
+}
+h1,h2,h3,.disp{font-family:'Archivo Black','PingFang TC',sans-serif;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+/* ===== HERO ===== */
+.hero{
+  border-bottom:var(--line) solid var(--black);
+  display:grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-rows: 90px 140px;
+  gap:0;
+}
+.hero > div{border:3px solid var(--black);}
+.hero .title-block{
+  grid-column:1/3; grid-row:1/2;
+  background:var(--white);
+  display:flex; align-items:center; padding:0 28px;
+}
+.hero .title-block h1{font-size:clamp(22px,3.4vw,40px); margin:0; letter-spacing:-0.5px;}
+.hero .yellow{background:var(--yellow); grid-column:3/4; grid-row:1/3;}
+.hero .red{background:var(--red); grid-column:1/2; grid-row:2/3;}
+.hero .blue{background:var(--blue); grid-column:2/3; grid-row:2/3;}
+.hero .sub{
+  color:#fff; font-size:14px; padding:16px; height:100%;
+  display:flex; align-items:flex-end; font-weight:600;
+}
+.hero .red .sub, .hero .blue .sub{color:#fff;}
+.hero .yellow .sub{color:var(--black); align-items:flex-start;}
+
+.wrap{max-width:960px; margin:0 auto; padding:0 20px;}
+
+/* ===== NAV ===== */
+nav.toc{
+  position:sticky; top:0; z-index:50;
+  background:var(--black); color:#fff;
+  overflow-x:auto; white-space:nowrap;
+  border-bottom:3px solid var(--black);
+}
+nav.toc .inner{display:flex; gap:0;}
+nav.toc button{
+  background:none; border:none; border-right:1px solid #444;
+  color:#fff; font-family:'IBM Plex Mono',monospace; font-weight:700;
+  padding:10px 14px; cursor:pointer; font-size:13px;
+}
+nav.toc button:hover{background:var(--red);}
+
+section{padding:40px 0;}
+.section-title{
+  display:flex; align-items:center; gap:14px; margin-bottom:6px;
+}
+.num{
+  font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:14px;
+  background:var(--black); color:#fff; padding:4px 10px;
+}
+.section-title h2{margin:0; font-size:26px;}
+.section-desc{color:#444; max-width:680px; margin:10px 0 24px;}
+
+/* ===== 音節結構 ===== */
+.rule-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0;}
+.rule-card{border:3px solid var(--black); padding:18px;}
+.rule-card h3{margin:0 0 8px; font-size:17px;}
+.rule-card .ex{font-family:'IBM Plex Mono',monospace; font-size:15px; background:var(--gray); padding:8px 10px; margin-top:10px; display:inline-block;}
+.pattern-row{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+.chip{
+  font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:13px;
+  padding:4px 9px; border:2px solid var(--black); background:#fff;
+}
+.chip.v{background:var(--yellow);}
+.chip.c{background:var(--gray);}
+table.spelling{border-collapse:collapse; width:100%; margin-top:14px; font-size:14px;}
+table.spelling th, table.spelling td{border:1px solid var(--black); padding:8px 10px; text-align:left;}
+table.spelling th{background:var(--black); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:12px;}
+
+/* ===== CATEGORY CARD ===== */
+.cat-card{border:3px solid var(--black); margin-bottom:30px;}
+.cat-head{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 20px; color:#fff;
+}
+.cat-head.long{background:var(--blue);}
+.cat-head.diph{background:var(--red);}
+.cat-head.glide{background:var(--yellow); color:var(--black);}
+.cat-head .grapheme{font-family:'Archivo Black'; font-size:28px;}
+.cat-head .ipa{font-family:'IBM Plex Mono',monospace; font-size:16px; opacity:.9;}
+.cat-body{padding:16px 20px;}
+.cat-desc{font-size:14px; color:#333; margin:0 0 14px;}
+.tag{
+  display:inline-block; font-size:11px; font-family:'IBM Plex Mono',monospace;
+  border:1.5px solid var(--black); padding:2px 8px; margin-bottom:10px; font-weight:700;
+}
+
+.word-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.word-item{
+  border:2px solid var(--black); padding:10px 12px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+}
+.word-item .wtext{font-weight:700; font-size:16px;}
+.word-item .wmean{font-size:12px; color:#555; display:block;}
+.playbtn{
+  border:2px solid var(--black); background:#fff; cursor:pointer;
+  width:34px; height:34px; border-radius:50%; flex:none;
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.playbtn:hover{background:var(--black); color:#fff;}
+.playbtn:active{transform:scale(0.92);}
+
+/* ===== QUIZ ===== */
+.quiz-box{margin-top:18px; border-top:3px dashed var(--black); padding-top:16px;}
+.quiz-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.quiz-header h4{margin:0; font-size:14px; font-family:'IBM Plex Mono',monospace;}
+.quiz-score{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700;}
+.quiz-play{
+  display:flex; align-items:center; gap:10px; margin-bottom:12px;
+}
+.quiz-play button.bigplay{
+  border:3px solid var(--black); background:var(--black); color:#fff;
+  padding:10px 18px; font-weight:700; cursor:pointer; font-family:'IBM Plex Mono',monospace;
+}
+.quiz-play button.bigplay:hover{background:var(--red); border-color:var(--red);}
+.quiz-opts{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px;}
+.opt-btn{
+  border:2px solid var(--black); background:#fff; padding:9px; cursor:pointer;
+  font-weight:600; font-size:14px;
+}
+.opt-btn.correct{background:#1a8a3a; color:#fff; border-color:#1a8a3a;}
+.opt-btn.wrong{background:var(--red); color:#fff; border-color:var(--red);}
+.opt-btn[disabled]{cursor:default;}
+.quiz-feedback{margin-top:8px; font-size:13px; font-weight:700; min-height:18px;}
+.quiz-progress{font-size:12px; color:#555; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+
+/* ===== LETTERS A-Z ===== */
+.letter-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:10px; margin-bottom:26px;
+}
+.letter-card{
+  border:3px solid var(--black); padding:12px; text-align:center; background:#fff;
+}
+.letter-card .lchar{font-family:'Archivo Black'; font-size:34px; line-height:1;}
+.letter-card .lipa{font-family:'IBM Plex Mono',monospace; font-size:13px; color:#555; margin:4px 0 8px;}
+.letter-card .lword{font-size:12px; color:#333; margin-bottom:8px;}
+.letter-card .lword b{display:block; font-size:13px;}
+.letter-card .playbtn{margin:0 auto;}
+.letter-note{
+  grid-column:1/-1; border:2px dashed var(--black); background:var(--gray);
+  padding:10px 14px; font-size:13px; text-align:left;
+}
+
+.alpha-quiz{border:3px solid var(--black); padding:18px;}
+.alpha-quiz .quiz-header{margin-bottom:6px;}
+.alpha-quiz .quiz-opts{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));}
+.alpha-quiz .opt-btn{font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:800;}
+
+/* ===== AUDIO CONTROLS (多種發音來源) ===== */
+.audio-controls{display:inline-flex; align-items:center; gap:5px; flex:none;}
+.link-btn{
+  width:26px; height:26px; border-radius:50%; border:2px solid var(--black);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-family:'IBM Plex Mono',monospace; font-weight:800; font-size:11px;
+  text-decoration:none; color:var(--black); background:#fff;
+}
+.link-btn.g{background:var(--blue); color:#fff; border-color:var(--blue);}
+.link-btn.f{background:var(--yellow); color:var(--black); border-color:var(--yellow);}
+.link-btn:hover{background:var(--black); color:#fff; border-color:var(--black);}
+
+.laudio-row{display:flex; align-items:center; justify-content:center; gap:6px; margin:6px 0;}
+.laudio-row .mini-label{font-size:10px; color:#888; font-family:'IBM Plex Mono',monospace; width:26px; text-align:right;}
+
+/* ===== VOICE SELECTOR ===== */
+.voice-box{
+  border:3px solid var(--black); padding:14px 16px; margin:16px 0 8px; display:flex;
+  flex-wrap:wrap; align-items:center; gap:10px; font-size:13px; background:var(--gray);
+}
+.voice-box select{
+  font-family:'IBM Plex Mono',monospace; padding:6px 8px; border:2px solid var(--black); background:#fff;
+  max-width:300px;
+}
+.voice-box button{
+  border:2px solid var(--black); background:var(--black); color:#fff; padding:7px 14px;
+  font-weight:700; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:12px;
+}
+.voice-box button:hover{background:var(--red); border-color:var(--red);}
+#voiceStatus{font-size:12px; color:#444; flex-basis:100%;}
+
+.cat-head.cons{background:#1F8A4C;}
+
+.notice{
+  border:2px solid var(--black); background:var(--gray); padding:12px 16px; font-size:13px; margin:20px 0;
+}
+footer{border-top:var(--line) solid var(--black); padding:24px 0; text-align:center; font-size:12px; color:#666;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="title-block"><h1>荷蘭文母音發音教材</h1></div>
+  <div class="red"><div class="sub">字母 · 母音 · 子音 · 聽音練習</div></div>
+  <div class="blue"><div class="sub">23 組發音 · 140+ 個單字</div></div>
+  <div class="yellow"><div class="sub">Nederlandse klinkers</div></div>
+</div>
+
+<nav class="toc"><div class="inner" id="tocInner"></div></nav>
+
+<div class="wrap">
+
+<section id="sec-intro">
+  <div class="section-title"><span class="num">00</span><h2>使用說明</h2></div>
+  <p class="section-desc">
+    本教材涵蓋 <b>A–Z 字母發音</b>、<b style="color:var(--blue)">長母音</b>、
+    <b style="color:var(--red)">雙母音／滑音組合</b>，以及 <b style="color:#1F8A4C">子音組合</b>。
+    每組提供 5 個單字練習，每個單字／字母旁都有三種發音方式可以互相對照。
+  </p>
+
+  <div class="voice-box">
+    <label for="voiceSelect" style="font-weight:700;">🎙️ 選擇瀏覽器發音語音：</label>
+    <select id="voiceSelect"><option>載入語音清單中…</option></select>
+    <button id="testVoiceBtn" type="button">🔊 測試這個語音</button>
+    <span id="voiceStatus">正在偵測裝置上可用的語音…</span>
+  </div>
+
+  <div class="notice">
+    每個單字／字母旁提供三種發音按鈕，可互相對照找出最標準的一個：<br>
+    <b>▶ 瀏覽器發音</b>：使用 Web Speech API 即時合成，音質依裝置安裝的語音而定，可在上方選單切換語音（若清單中有多個荷蘭語語音，建議逐一測試找出最自然的一個）。<br>
+    <b style="color:var(--blue)">● G</b>：開啟 Google 翻譯朗讀頁面，Google 的荷蘭語語音通常比系統內建語音更自然、更標準。<br>
+    <b style="color:var(--black); background:var(--yellow); padding:0 4px;">● F</b>：開啟 Forvo 真人發音資料庫，收錄母語者實際錄音，是最道地、最標準的發音來源，強烈建議優先使用。<br>
+    若裝置沒有安裝荷蘭語語音包，「▶ 瀏覽器發音」可能會不準確或無聲，請改用 G 或 F 按鈕。
+  </div>
+</section>
+
+<section id="sec-syllable">
+  <div class="section-title"><span class="num">01</span><h2>音節結構與母音長短規則</h2></div>
+  <p class="section-desc">荷蘭文母音要唸長音還是短音，取決於它所在的<b>音節是「開放」還是「封閉」</b>，這是荷蘭文拼字系統最核心的規則。</p>
+
+  <div class="rule-grid">
+    <div class="rule-card">
+      <h3>封閉音節（gesloten lettergreep）</h3>
+      <div class="pattern-row"><span class="chip c">C</span><span class="chip v">V</span><span class="chip c">C</span></div>
+      <p style="font-size:14px;margin:6px 0;">以子音結尾。短母音只寫<b>一個字母</b>。</p>
+      <div class="ex">kat（貓）／ pot（鍋）／ bed（床）</div>
+    </div>
+    <div class="rule-card">
+      <h3>封閉音節中的長母音</h3>
+      <div class="pattern-row"><span class="chip c">C</span><span class="chip v">VV</span><span class="chip c">C</span></div>
+      <p style="font-size:14px;margin:6px 0;">若音節封閉但母音要唸長音，必須<b>雙寫</b>母音字母。</p>
+      <div class="ex">maan（月亮）／ boom（樹）／ kaas（起司）</div>
+    </div>
+    <div class="rule-card">
+      <h3>開放音節（open lettergreep）</h3>
+      <div class="pattern-row"><span class="chip c">C</span><span class="chip v">V</span><span class="chip c">C</span><span class="chip v">V</span></div>
+      <p style="font-size:14px;margin:6px 0;">以母音結尾。長母音此時只需<b>單寫</b>，因為開放音節本身就會拉長母音。</p>
+      <div class="ex">na-men（名字，複數）／ bo-ten（船，複數）</div>
+    </div>
+    <div class="rule-card">
+      <h3>封閉音節中的短母音＋雙子音</h3>
+      <div class="pattern-row"><span class="chip c">C</span><span class="chip v">V</span><span class="chip c">CC</span></div>
+      <p style="font-size:14px;margin:6px 0;">變化型態時為了保持短母音，子音要<b>雙寫</b>，讓音節維持封閉。</p>
+      <div class="ex">kat → kat<b>t</b>en（貓，複數）</div>
+    </div>
+  </div>
+
+  <table class="spelling">
+    <thead><tr><th>單數</th><th>音節劃分</th><th>複數／變化形</th><th>音節劃分</th><th>規則</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">maan（月亮）</td><td class="mono">maan（封閉+雙寫）</td><td class="mono">manen</td><td class="mono">ma-nen（開放+單寫）</td><td>長音保留，雙寫→單寫</td></tr>
+      <tr><td class="mono">kat（貓）</td><td class="mono">kat（封閉+單寫）</td><td class="mono">katten</td><td class="mono">kat-ten（封閉+雙子音）</td><td>短音保留，子音需雙寫</td></tr>
+      <tr><td class="mono">boot（船）</td><td class="mono">boot（封閉+雙寫）</td><td class="mono">boten</td><td class="mono">bo-ten（開放+單寫）</td><td>長音保留，雙寫→單寫</td></tr>
+      <tr><td class="mono">bed（床）</td><td class="mono">bed（封閉+單寫）</td><td class="mono">bedden</td><td class="mono">bed-den（封閉+雙子音）</td><td>短音保留，子音需雙寫</td></tr>
+    </tbody>
+  </table>
+  <p class="section-desc" style="margin-top:14px;">下方所有母音組合練習中的長母音（aa／ee／oo／uu）與雙母音（ei／ui／au／eu 等）都不受此單複數變化規則影響——它們的拼法固定，是本教材的練習重點。</p>
+</section>
+
+<section id="sec-letters">
+  <div class="section-title"><span class="num">02</span><h2>A–Z 字母單音發音</h2></div>
+  <p class="section-desc">荷蘭文字母的「唸法」（唸出字母本身的名稱，例如拼字母、唸縮寫時使用）與英文不同，尤其 <b>G、J、Q、V、W、Y</b> 差異最大，需要特別留意。每張卡片可點擊播放字母唸法，下方並附一個以該字母開頭的常用單字。</p>
+  <div class="letter-grid" id="letterGrid">
+    <div class="letter-note">💡 特別注意：<b>G</b> 是喉音（類似輕微清喉嚨的音，中文與英文都沒有這個音）；<b>J</b> 唸作類似英文 "yay"；<b>Q</b> 唸作 "kuu"，母音是圓唇的 uu，不是英文的 "kyoo"；<b>V</b> 唸作類似 "fee" 但帶一點濁音；<b>W</b> 唸作 "wee" 但唇形不同於 V；<b>Y</b> 通常唸作 "ypsilon"（不是單純的母音 y）。若「▶ 瀏覽器發音」聽起來不準，請改用旁邊的 G／F 按鈕對照。</div>
+  </div>
+
+  <div class="alpha-quiz">
+    <div class="quiz-header">
+      <h4>🎧 字母聽音測驗（隨機出題）</h4>
+      <div class="quiz-score" data-alpha-score>0 / 10</div>
+    </div>
+    <div class="quiz-progress" data-alpha-progress>第 1 / 10 題</div>
+    <div class="quiz-play">
+      <button class="bigplay" data-alpha-play>▶ 播放字母</button>
+    </div>
+    <div class="quiz-opts" data-alpha-opts></div>
+    <div class="quiz-feedback" data-alpha-feedback></div>
+  </div>
+</section>
+
+<section id="sec-categories">
+  <div class="section-title"><span class="num">03</span><h2>母音組合練習</h2></div>
+  <p class="section-desc">每個卡片包含：發音說明、5 個範例單字（可點擊播放）、以及聽音測驗。</p>
+  <div id="categoryContainer"></div>
+</section>
+
+<section id="sec-consonants">
+  <div class="section-title"><span class="num">04</span><h2>子音組合練習</h2></div>
+  <p class="section-desc">荷蘭文有幾組子音組合的發音和英文明顯不同，尤其 <b>ch／sch／sj／kn／gn</b> 這幾組中文與英文母語者最容易唸錯。每個卡片同樣附有 5 個例字、三種發音方式與聽音測驗。</p>
+  <div id="consonantContainer"></div>
+</section>
+
+</div>
+
+<footer>荷蘭文母音發音教材 · 使用瀏覽器語音合成播放 · 建議搭配真人發音資源加強練習</footer>
+
+<script>
+const DATA = [
+  {id:'aa', type:'long', typeLabel:'長母音', grapheme:'aa', ipa:'/aː/',
+   desc:'嘴巴張大，發長音的「阿」，類似中文「啊～」拉長，但更靠後、更飽滿。',
+   words:[
+     {w:'maan', m:'月亮'},{w:'kaas', m:'起司'},{w:'naam', m:'名字'},
+     {w:'jaar', m:'年'},{w:'raam', m:'窗戶'}
+   ]},
+  {id:'ee', type:'long', typeLabel:'長母音', grapheme:'ee', ipa:'/eː/',
+   desc:'長音的「A」音（如英文 day 的母音但不滑動），嘴角微張、不圓唇。',
+   words:[
+     {w:'twee', m:'二'},{w:'been', m:'腿；骨頭'},{w:'zee', m:'海'},
+     {w:'steen', m:'石頭'},{w:'leeg', m:'空的'}
+   ]},
+  {id:'oo', type:'long', typeLabel:'長母音', grapheme:'oo', ipa:'/oː/',
+   desc:'長音的「歐」，圓唇，比中文「喔」更緊、更長。',
+   words:[
+     {w:'rood', m:'紅色'},{w:'brood', m:'麵包'},{w:'groot', m:'大的'},
+     {w:'boom', m:'樹'},{w:'oog', m:'眼睛'}
+   ]},
+  {id:'uu', type:'long', typeLabel:'長母音', grapheme:'uu', ipa:'/y ː/',
+   desc:'類似德文 ü／法文 u，嘴唇噘圓發「一」的舌位，中文沒有對應音，需特別練習。',
+   words:[
+     {w:'vuur', m:'火'},{w:'muur', m:'牆'},{w:'duur', m:'貴的'},
+     {w:'minuut', m:'分鐘'},{w:'natuur', m:'大自然'}
+   ]},
+  {id:'ie', type:'long', typeLabel:'長母音', grapheme:'ie', ipa:'/iː/',
+   desc:'長音的「一」，嘴角向兩側拉開，類似中文「衣」拉長。',
+   words:[
+     {w:'fiets', m:'腳踏車'},{w:'diep', m:'深的'},{w:'lief', m:'可愛的'},
+     {w:'zien', m:'看見'},{w:'vier', m:'四'}
+   ]},
+  {id:'ei', type:'diph', typeLabel:'雙母音', grapheme:'ei / ij', ipa:'/ɛi/',
+   desc:'由「ㄝ」快速滑向「一」，ei 與 ij 發音完全相同，只是拼法不同（同音異形）。',
+   words:[
+     {w:'trein', m:'火車'},{w:'klein', m:'小的'},{w:'wijn', m:'酒'},
+     {w:'tijd', m:'時間'},{w:'ijs', m:'冰；冰淇淋'}
+   ]},
+  {id:'ui', type:'diph', typeLabel:'雙母音', grapheme:'ui', ipa:'/œy/',
+   desc:'荷蘭文最具特色的音，由圓唇的「ㄜ」滑向「ㄩ」，中文與英文都沒有對應音。',
+   words:[
+     {w:'huis', m:'房子'},{w:'muis', m:'老鼠；滑鼠'},{w:'buiten', m:'外面'},
+     {w:'duin', m:'沙丘'},{w:'uit', m:'出去；關閉'}
+   ]},
+  {id:'au', type:'diph', typeLabel:'雙母音', grapheme:'au / ou', ipa:'/ʌu/',
+   desc:'由「ㄚ」滑向「ㄡ」，au 與 ou 發音相同，屬同音異形。',
+   words:[
+     {w:'blauw', m:'藍色'},{w:'koud', m:'冷的'},{w:'goud', m:'金子'},
+     {w:'vrouw', m:'女人'},{w:'oud', m:'老的；舊的'}
+   ]},
+  {id:'eu', type:'diph', typeLabel:'雙母音', grapheme:'eu', ipa:'/øː/',
+   desc:'圓唇的「ㄝ」，類似法文 eu／德文 ö，嘴唇要噘圓但舌位維持「ㄝ」。',
+   words:[
+     {w:'deur', m:'門'},{w:'keuken', m:'廚房'},{w:'leuk', m:'有趣的'},
+     {w:'kleur', m:'顏色'},{w:'neus', m:'鼻子'}
+   ]},
+  {id:'aai', type:'glide', typeLabel:'滑音組合', grapheme:'aai', ipa:'/aːi/',
+   desc:'長音 aa 再滑向 i，聽起來像「阿～衣」連讀。',
+   words:[
+     {w:'haai', m:'鯊魚'},{w:'draai', m:'轉；旋轉'},{w:'saai', m:'無聊的'},
+     {w:'taai', m:'硬的；耐嚼的'},{w:'kraai', m:'烏鴉'}
+   ]},
+  {id:'ooi', type:'glide', typeLabel:'滑音組合', grapheme:'ooi', ipa:'/oːi/',
+   desc:'長音 oo 再滑向 i，聽起來像「歐～衣」連讀。',
+   words:[
+     {w:'mooi', m:'漂亮的'},{w:'kooi', m:'籠子'},{w:'fooi', m:'小費'},
+     {w:'prooi', m:'獵物'},{w:'gooien', m:'丟；投擲'}
+   ]},
+  {id:'oei', type:'glide', typeLabel:'滑音組合', grapheme:'oei', ipa:'/uj/',
+   desc:'由「烏」快速滑向「衣」，常出現在含有 oei 字串的單字中。',
+   words:[
+     {w:'groei', m:'成長'},{w:'moeite', m:'麻煩；努力'},{w:'snoeien', m:'修剪'},
+     {w:'roeien', m:'划船'},{w:'boeien', m:'使著迷；手銬'}
+   ]},
+  {id:'ieuw', type:'glide', typeLabel:'滑音組合', grapheme:'ieuw', ipa:'/iu/',
+   desc:'長音 ie 再滑向圓唇的 w，聽起來像「衣～烏」。',
+   words:[
+     {w:'nieuw', m:'新的'},{w:'kieuw', m:'魚鰓'},{w:'opnieuw', m:'重新；再次'},
+     {w:'vernieuwen', m:'更新'},{w:'nieuwtje', m:'小道消息'}
+   ]},
+  {id:'eeuw', type:'glide', typeLabel:'滑音組合', grapheme:'eeuw', ipa:'/eːu/',
+   desc:'長音 ee 再滑向圓唇的 w，聽起來像「A～烏」。',
+   words:[
+     {w:'leeuw', m:'獅子'},{w:'eeuw', m:'世紀'},{w:'sneeuw', m:'雪'},
+     {w:'meeuw', m:'海鷗'},{w:'schreeuwen', m:'尖叫'}
+   ]},
+  {id:'uw', type:'glide', typeLabel:'滑音組合', grapheme:'uw', ipa:'/yʋ/',
+   desc:'長音 uu 再滑向輕微的 w，嘴唇持續噘圓。',
+   words:[
+     {w:'duw', m:'推'},{w:'sluw', m:'狡猾的'},{w:'schaduw', m:'陰影'},
+     {w:'ruw', m:'粗糙的'},{w:'uw', m:'您的（正式）'}
+   ]}
+];
+
+const TYPE_CLASS = {long:'long', diph:'diph', glide:'glide', cons:'cons'};
+
+const CONSONANTS = [
+  {id:'ch', type:'cons', typeLabel:'子音組合', grapheme:'ch', ipa:'/x/',
+   desc:'喉音，類似輕微清喉嚨的摩擦音，中文與英文都沒有這個音，發音時舌根接近軟顎並摩擦出氣音。',
+   words:[
+     {w:'nacht', m:'夜晚'},{w:'lachen', m:'笑'},{w:'dochter', m:'女兒'},
+     {w:'licht', m:'光；輕的'},{w:'zacht', m:'溫柔的；軟的'}
+   ]},
+  {id:'sch', type:'cons', typeLabel:'子音組合', grapheme:'sch-', ipa:'/sx/',
+   desc:'s 加上喉音 ch 連續發音，常出現在字首，例如 school，注意不是英文 sh 的音。',
+   words:[
+     {w:'school', m:'學校'},{w:'schip', m:'船'},{w:'schaap', m:'羊'},
+     {w:'schrijven', m:'寫'},{w:'schoen', m:'鞋'}
+   ]},
+  {id:'ng', type:'cons', typeLabel:'子音組合', grapheme:'ng', ipa:'/ŋ/',
+   desc:'類似英文 sing 字尾的鼻音，但荷蘭文可出現在字中且不另外發出 g 音。',
+   words:[
+     {w:'zingen', m:'唱歌'},{w:'koning', m:'國王'},{w:'ring', m:'戒指；環'},
+     {w:'lang', m:'長的'},{w:'jong', m:'年輕的'}
+   ]},
+  {id:'nk', type:'cons', typeLabel:'子音組合', grapheme:'nk', ipa:'/ŋk/',
+   desc:'n 先變成 ng 的鼻音，再接上 k，類似英文 think 中的 nk 音。',
+   words:[
+     {w:'bank', m:'銀行；長椅'},{w:'drank', m:'飲料'},{w:'dank', m:'感謝'},
+     {w:'denken', m:'想'},{w:'klank', m:'聲音'}
+   ]},
+  {id:'sj', type:'cons', typeLabel:'子音組合', grapheme:'sj', ipa:'/ʃ/',
+   desc:'類似英文 sh 的音（如 she），常見於口語詞彙或外來語化的荷蘭文單字。',
+   words:[
+     {w:'sjaal', m:'圍巾'},{w:'sjouwen', m:'搬運；勞動'},{w:'sjofel', m:'破舊的'},
+     {w:'sjabloon', m:'模板'},{w:'sjans', m:'搭訕；調情（口語）'}
+   ]},
+  {id:'tj', type:'cons', typeLabel:'子音組合', grapheme:'-tje', ipa:'/cə/',
+   desc:'荷蘭文指小詞（暱稱／縮小詞）常用字尾，發音類似輕聲的「恰」，非常常見於日常對話。',
+   words:[
+     {w:'meisje', m:'女孩'},{w:'huisje', m:'小房子'},{w:'kopje', m:'小杯子'},
+     {w:'beetje', m:'一點點'},{w:'hondje', m:'小狗'}
+   ]},
+  {id:'kn', type:'cons', typeLabel:'子音組合', grapheme:'kn / gn', ipa:'/kn/, /ɣn/',
+   desc:'和英文不同，荷蘭文 kn／gn 開頭的每個子音都要清楚發音，不能像英文 knife 一樣把 k 省略不發音。',
+   words:[
+     {w:'knie', m:'膝蓋'},{w:'knop', m:'按鈕'},{w:'knal', m:'巨響'},
+     {w:'knap', m:'聰明的；英俊的'},{w:'knoop', m:'結；鈕扣'}
+   ]},
+  {id:'isch', type:'cons', typeLabel:'子音組合', grapheme:'-isch', ipa:'/is/',
+   desc:'極常見的形容詞字尾，唸作「一斯」，字尾的 ch 在這裡不發喉音，是規則中的重要例外，務必牢記。',
+   words:[
+     {w:'logisch', m:'邏輯的'},{w:'fantastisch', m:'奇妙的'},{w:'typisch', m:'典型的'},
+     {w:'praktisch', m:'實際的'},{w:'elektrisch', m:'電的'}
+   ]}
+];
+
+// speakAs: 用來讓語音合成盡量唸出正確的荷蘭文字母名稱（以荷蘭文拼字近似字母發音）
+const LETTERS = [
+  {l:'A', ipa:'/aː/', speakAs:'aa', word:'appel', wm:'蘋果'},
+  {l:'B', ipa:'/beː/', speakAs:'bee', word:'boek', wm:'書'},
+  {l:'C', ipa:'/seː/', speakAs:'cee', word:'computer', wm:'電腦'},
+  {l:'D', ipa:'/deː/', speakAs:'dee', word:'deur', wm:'門'},
+  {l:'E', ipa:'/eː/', speakAs:'ee', word:'ei', wm:'蛋'},
+  {l:'F', ipa:'/ɛf/', speakAs:'ef', word:'fiets', wm:'腳踏車'},
+  {l:'G', ipa:'/ɣeː/', speakAs:'gee', word:'geld', wm:'錢'},
+  {l:'H', ipa:'/haː/', speakAs:'haa', word:'huis', wm:'房子'},
+  {l:'I', ipa:'/i/', speakAs:'ie', word:'ijs', wm:'冰'},
+  {l:'J', ipa:'/jeː/', speakAs:'jee', word:'jas', wm:'外套'},
+  {l:'K', ipa:'/kaː/', speakAs:'kaa', word:'kaas', wm:'起司'},
+  {l:'L', ipa:'/ɛl/', speakAs:'el', word:'lucht', wm:'天空；空氣'},
+  {l:'M', ipa:'/ɛm/', speakAs:'em', word:'maan', wm:'月亮'},
+  {l:'N', ipa:'/ɛn/', speakAs:'en', word:'naam', wm:'名字'},
+  {l:'O', ipa:'/oː/', speakAs:'oo', word:'oog', wm:'眼睛'},
+  {l:'P', ipa:'/peː/', speakAs:'pee', word:'paard', wm:'馬'},
+  {l:'Q', ipa:'/ky/', speakAs:'kuu', word:'quiz', wm:'測驗'},
+  {l:'R', ipa:'/ɛr/', speakAs:'er', word:'regen', wm:'雨'},
+  {l:'S', ipa:'/ɛs/', speakAs:'es', word:'stad', wm:'城市'},
+  {l:'T', ipa:'/teː/', speakAs:'tee', word:'tafel', wm:'桌子'},
+  {l:'U', ipa:'/y/', speakAs:'uu', word:'uur', wm:'小時'},
+  {l:'V', ipa:'/veː/', speakAs:'vee', word:'vogel', wm:'鳥'},
+  {l:'W', ipa:'/ʋeː/', speakAs:'wee', word:'water', wm:'水'},
+  {l:'X', ipa:'/ɪks/', speakAs:'iks', word:'xylofoon', wm:'木琴'},
+  {l:'Y', ipa:'ypsilon', speakAs:'ypsilon', word:'yoghurt', wm:'優格'},
+  {l:'Z', ipa:'/zɛt/', speakAs:'zet', word:'zon', wm:'太陽'}
+];
+
+let selectedVoiceURI = null;
+
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'nl-NL';
+    u.rate = 0.85;
+    const voices = window.speechSynthesis.getVoices();
+    let voice = null;
+    if(selectedVoiceURI){
+      voice = voices.find(v => v.voiceURI === selectedVoiceURI);
+    }
+    if(!voice){
+      voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('nl'));
+    }
+    if(voice) u.voice = voice;
+    window.speechSynthesis.speak(u);
+  }catch(e){ console.error('speech error', e); }
+}
+
+function populateVoiceList(){
+  const select = document.getElementById('voiceSelect');
+  const statusEl = document.getElementById('voiceStatus');
+  if(!select) return;
+  const voices = window.speechSynthesis.getVoices();
+  if(!voices.length) return;
+  const nlVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('nl'));
+  const otherVoices = voices.filter(v => !(v.lang && v.lang.toLowerCase().startsWith('nl')));
+
+  select.innerHTML = '';
+  if(nlVoices.length){
+    const g1 = document.createElement('optgroup');
+    g1.label = '🇳🇱 荷蘭語語音';
+    nlVoices.forEach(v=>{
+      const opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = `${v.name} (${v.lang})`;
+      g1.appendChild(opt);
+    });
+    select.appendChild(g1);
+  }
+  const g2 = document.createElement('optgroup');
+  g2.label = '其他語音（備用，非荷蘭語）';
+  otherVoices.forEach(v=>{
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    opt.textContent = `${v.name} (${v.lang})`;
+    g2.appendChild(opt);
+  });
+  select.appendChild(g2);
+
+  if(nlVoices.length){
+    selectedVoiceURI = nlVoices[0].voiceURI;
+    select.value = selectedVoiceURI;
+  }else if(voices.length){
+    selectedVoiceURI = voices[0].voiceURI;
+    select.value = selectedVoiceURI;
+  }
+
+  if(statusEl){
+    statusEl.textContent = nlVoices.length
+      ? `✅ 偵測到 ${nlVoices.length} 個荷蘭語語音，已自動選擇「${nlVoices[0].name}」，可自行切換測試。`
+      : `⚠️ 這台裝置／瀏覽器沒有偵測到荷蘭語語音，「▶ 瀏覽器發音」可能不準確，強烈建議改用 G（Google 翻譯）或 F（Forvo）按鈕。`;
+  }
+}
+
+if('speechSynthesis' in window){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = populateVoiceList;
+  populateVoiceList();
+}
+
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'voiceSelect'){
+    selectedVoiceURI = e.target.value;
+  }
+});
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id === 'testVoiceBtn'){
+    speak('Dit is een test van de Nederlandse uitspraak.');
+  }
+  const speakBtn = e.target.closest && e.target.closest('[data-speak]');
+  if(speakBtn){
+    speak(speakBtn.getAttribute('data-speak'));
+  }
+});
+
+function escapeAttr(str){
+  return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+}
+
+// 每個單字/字母提供三種發音方式：瀏覽器語音合成、Google 翻譯朗讀、Forvo 真人發音
+function audioControlsHTML(speakText, linkWord){
+  const gUrl = 'https://translate.google.com/?sl=nl&tl=zh-TW&text=' + encodeURIComponent(linkWord) + '&op=translate';
+  const fUrl = 'https://forvo.com/word/' + encodeURIComponent(linkWord) + '/#nl';
+  return '<span class="audio-controls">'
+    + '<button type="button" class="playbtn" data-speak="' + escapeAttr(speakText) + '" title="瀏覽器發音（Web Speech）">▶</button>'
+    + '<a class="link-btn g" href="' + gUrl + '" target="_blank" rel="noopener" title="Google 翻譯發音（較標準）">G</a>'
+    + '<a class="link-btn f" href="' + fUrl + '" target="_blank" rel="noopener" title="Forvo 真人發音（最道地）">F</a>'
+    + '</span>';
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function buildCategory(cat){
+  const card = document.createElement('div');
+  card.className = 'cat-card';
+  card.id = 'cat-'+cat.id;
+
+  card.innerHTML = `
+    <div class="cat-head ${TYPE_CLASS[cat.type]}">
+      <div><span class="grapheme">${cat.grapheme}</span></div>
+      <div class="ipa">${cat.ipa}</div>
+    </div>
+    <div class="cat-body">
+      <span class="tag">${cat.typeLabel}</span>
+      <p class="cat-desc">${cat.desc}</p>
+      <ul class="word-list"></ul>
+      <div class="quiz-box">
+        <div class="quiz-header">
+          <h4>🎧 聽音練習：${cat.grapheme}</h4>
+          <div class="quiz-score" data-score>0 / 5</div>
+        </div>
+        <div class="quiz-progress" data-progress>第 1 / 5 題</div>
+        <div class="quiz-play">
+          <button class="bigplay" data-playq>▶ 播放單字</button>
+        </div>
+        <div class="quiz-opts" data-opts></div>
+        <div class="quiz-feedback" data-feedback></div>
+      </div>
+    </div>
+  `;
+
+  const wordList = card.querySelector('.word-list');
+  cat.words.forEach(item=>{
+    const li = document.createElement('li');
+    li.className = 'word-item';
+    li.innerHTML = `
+      <span>
+        <span class="wtext">${item.w}</span>
+        <span class="wmean">${item.m}</span>
+      </span>
+      ${audioControlsHTML(item.w, item.w)}
+    `;
+    wordList.appendChild(li);
+  });
+
+  // ---- quiz logic ----
+  let order = shuffle(cat.words);
+  let qIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  const scoreEl = card.querySelector('[data-score]');
+  const progressEl = card.querySelector('[data-progress]');
+  const optsEl = card.querySelector('[data-opts]');
+  const feedbackEl = card.querySelector('[data-feedback]');
+  const playBtn = card.querySelector('[data-playq]');
+
+  function renderQuestion(){
+    answered = false;
+    feedbackEl.textContent = '';
+    progressEl.textContent = `第 ${qIndex+1} / 5 題`;
+    scoreEl.textContent = `${score} / 5`;
+    const correct = order[qIndex];
+    const options = shuffle(cat.words);
+    optsEl.innerHTML = '';
+    options.forEach(opt=>{
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt.w;
+      b.addEventListener('click', ()=>{
+        if(answered) return;
+        answered = true;
+        if(opt.w === correct.w){
+          b.classList.add('correct');
+          score++;
+          feedbackEl.textContent = '✅ 答對了！';
+        }else{
+          b.classList.add('wrong');
+          feedbackEl.textContent = `❌ 答錯了，正確答案是「${correct.w}」`;
+          Array.from(optsEl.children).forEach(c=>{
+            if(c.textContent === correct.w) c.classList.add('correct');
+          });
+        }
+        Array.from(optsEl.children).forEach(c=> c.disabled = true);
+        scoreEl.textContent = `${score} / 5`;
+        setTimeout(()=>{
+          if(qIndex < 4){
+            qIndex++;
+            renderQuestion();
+          }else{
+            feedbackEl.textContent = `🎉 本組完成！總分 ${score} / 5`;
+            progressEl.textContent = '已完成';
+            const again = document.createElement('button');
+            again.className = 'bigplay';
+            again.style.marginTop = '8px';
+            again.textContent = '🔁 再測一次';
+            again.addEventListener('click', ()=>{
+              order = shuffle(cat.words);
+              qIndex = 0; score = 0;
+              again.remove();
+              renderQuestion();
+            });
+            optsEl.innerHTML = '';
+            optsEl.appendChild(again);
+          }
+        }, 1400);
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  playBtn.addEventListener('click', ()=> speak(order[qIndex].w));
+  renderQuestion();
+
+  return card;
+}
+
+function buildLetterCard(item){
+  const div = document.createElement('div');
+  div.className = 'letter-card';
+  div.innerHTML = `
+    <div class="lchar">${item.l}</div>
+    <div class="lipa">${item.ipa}</div>
+    <div class="laudio-row"><span class="mini-label">字母</span>${audioControlsHTML(item.speakAs, item.l)}</div>
+    <div class="lword"><b>${item.word}</b>${item.wm}</div>
+    <div class="laudio-row"><span class="mini-label">單字</span>${audioControlsHTML(item.word, item.word)}</div>
+  `;
+  return div;
+}
+
+function setupAlphaQuiz(){
+  const TOTAL = 10;
+  let pool = shuffle(LETTERS).slice(0, TOTAL);
+  let qIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  const scoreEl = document.querySelector('[data-alpha-score]');
+  const progressEl = document.querySelector('[data-alpha-progress]');
+  const optsEl = document.querySelector('[data-alpha-opts]');
+  const feedbackEl = document.querySelector('[data-alpha-feedback]');
+  const playBtn = document.querySelector('[data-alpha-play]');
+
+  function renderQuestion(){
+    answered = false;
+    feedbackEl.textContent = '';
+    progressEl.textContent = `第 ${qIndex+1} / ${TOTAL} 題`;
+    scoreEl.textContent = `${score} / ${TOTAL}`;
+    const correct = pool[qIndex];
+    const distractors = shuffle(LETTERS.filter(x=>x.l!==correct.l)).slice(0,5);
+    const options = shuffle([correct, ...distractors]);
+    optsEl.innerHTML = '';
+    options.forEach(opt=>{
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt.l;
+      b.addEventListener('click', ()=>{
+        if(answered) return;
+        answered = true;
+        if(opt.l === correct.l){
+          b.classList.add('correct');
+          score++;
+          feedbackEl.textContent = '✅ 答對了！';
+        }else{
+          b.classList.add('wrong');
+          feedbackEl.textContent = `❌ 答錯了，正確答案是「${correct.l}」`;
+          Array.from(optsEl.children).forEach(c=>{
+            if(c.textContent === correct.l) c.classList.add('correct');
+          });
+        }
+        Array.from(optsEl.children).forEach(c=> c.disabled = true);
+        scoreEl.textContent = `${score} / ${TOTAL}`;
+        setTimeout(()=>{
+          if(qIndex < TOTAL-1){
+            qIndex++;
+            renderQuestion();
+          }else{
+            feedbackEl.textContent = `🎉 測驗完成！總分 ${score} / ${TOTAL}`;
+            progressEl.textContent = '已完成';
+            const again = document.createElement('button');
+            again.className = 'bigplay';
+            again.style.marginTop = '8px';
+            again.textContent = '🔁 再測一次';
+            again.addEventListener('click', ()=>{
+              pool = shuffle(LETTERS).slice(0, TOTAL);
+              qIndex = 0; score = 0;
+              again.remove();
+              renderQuestion();
+            });
+            optsEl.innerHTML = '';
+            optsEl.appendChild(again);
+          }
+        }, 1400);
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  playBtn.addEventListener('click', ()=> speak(pool[qIndex].speakAs));
+  renderQuestion();
+}
+
+const letterGrid = document.getElementById('letterGrid');
+const letterNoteEl = letterGrid.querySelector('.letter-note');
+LETTERS.forEach(item=>{
+  letterGrid.insertBefore(buildLetterCard(item), letterNoteEl);
+});
+setupAlphaQuiz();
+
+const container = document.getElementById('categoryContainer');
+const tocInner = document.getElementById('tocInner');
+
+// nav: intro / syllable / letters / consonants shortcuts
+[['說明','sec-intro'],['音節規則','sec-syllable'],['A-Z 字母','sec-letters'],['子音組合','sec-consonants']].forEach(([label,id])=>{
+  const btn = document.createElement('button');
+  btn.textContent = label;
+  btn.addEventListener('click', ()=>{
+    document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  tocInner.appendChild(btn);
+});
+
+DATA.forEach(cat=>{
+  container.appendChild(buildCategory(cat));
+  const btn = document.createElement('button');
+  btn.textContent = cat.grapheme;
+  btn.addEventListener('click', ()=>{
+    document.getElementById('cat-'+cat.id).scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  tocInner.appendChild(btn);
+});
+
+const consonantContainer = document.getElementById('consonantContainer');
+CONSONANTS.forEach(cat=>{
+  consonantContainer.appendChild(buildCategory(cat));
+  const btn = document.createElement('button');
+  btn.textContent = cat.grapheme;
+  btn.addEventListener('click', ()=>{
+    document.getElementById('cat-'+cat.id).scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  tocInner.appendChild(btn);
+});
+</script>
+</body>
+</html>

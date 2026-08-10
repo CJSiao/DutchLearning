@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>先後關聯詞：荷蘭語時間順序字詞（含發音）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F6F2E9;
+    --paper:#FFFDF8;
+    --delft:#1D3A5F;
+    --delft-deep:#122540;
+    --canal:#3E6B8A;
+    --orange:#E8622C;
+    --tulip:#C23B4B;
+    --sage:#5C8374;
+    --plum:#7A5C82;
+    --gold:#B8863B;
+    --ink:#25303B;
+    --line:#D8D0BE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(29,58,95,0.06), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(232,98,44,0.06), transparent 40%);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    padding:48px 20px 80px;
+  }
+  .wrap{max-width:960px; margin:0 auto;}
+
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--canal); font-weight:600; margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:700;
+    font-size:clamp(30px,4.5vw,44px);
+    margin:0 0 12px; color:var(--delft-deep); letter-spacing:-0.01em;
+  }
+  header p{max-width:680px; color:#4A5561; font-size:15.5px;}
+
+  /* ===== voice control panel ===== */
+  .voice-panel{
+    background:var(--delft-deep);
+    border-radius:14px;
+    padding:20px 24px;
+    margin-bottom:36px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    color:#EFEAE0;
+  }
+  .voice-panel .vp-icon{font-size:22px;}
+  .voice-panel .vp-text{flex:1; min-width:180px;}
+  .voice-panel .vp-title{font-weight:600; font-size:14px; margin-bottom:2px;}
+  .voice-panel .vp-sub{font-size:12px; color:#B9C2CC;}
+  select#voiceSelect{
+    background:#1C3552; color:#F2EFE7; border:1px solid #2D4B6E;
+    border-radius:8px; padding:9px 12px; font-size:13px; font-family:'Inter',sans-serif;
+    max-width:280px;
+  }
+  .vp-test{
+    background:var(--orange); color:#fff; border:none; border-radius:8px;
+    padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .vp-test:hover{background:#D2531E;}
+  .vp-rate{display:flex; align-items:center; gap:6px; font-size:12px; color:#B9C2CC;}
+
+  /* speaker buttons */
+  .speak-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:50%;
+    background:rgba(29,58,95,0.08); border:none; cursor:pointer;
+    font-size:11px; margin-left:6px; vertical-align:middle;
+    transition:background .15s;
+  }
+  .speak-btn:hover{background:rgba(29,58,95,0.18);}
+  .face .speak-btn{background:rgba(255,255,255,0.12);}
+  .face .speak-btn:hover{background:rgba(255,255,255,0.25);}
+  .speak-btn.playing{background:var(--orange); color:#fff;}
+
+  /* ===== distinction diagram ===== */
+  .diagram{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:32px 28px 26px;
+    margin:0 0 54px;
+    position:relative;
+  }
+  .diagram h2{
+    font-family:'Fraunces', serif; font-size:19px; font-weight:600;
+    margin:0 0 22px; color:var(--delft-deep);
+  }
+  .track{position:relative; padding:18px 4px 6px;}
+  .track-line{
+    position:absolute; left:0; right:0; top:44px; height:2px;
+    background:repeating-linear-gradient(90deg, var(--canal) 0 6px, transparent 6px 11px);
+  }
+  .track-row{display:flex; justify-content:space-between; align-items:flex-start; position:relative;}
+  .node{flex:1; text-align:center; position:relative; padding:0 6px;}
+  .node .dot{
+    width:13px; height:13px; border-radius:50%; background:var(--delft);
+    margin:0 auto 8px; position:relative; z-index:2; border:3px solid var(--paper);
+    box-shadow:0 0 0 1.5px var(--delft);
+  }
+  .node.ref .dot{background:var(--orange); box-shadow:0 0 0 1.5px var(--orange);}
+  .node .word{font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:14px; color:var(--delft-deep);}
+  .node .cn{font-size:12.5px; color:#6B7580; margin-top:2px;}
+  .node.ref .word{color:var(--orange);}
+  .caption{
+    display:flex; gap:22px; flex-wrap:wrap; margin-top:22px;
+    font-size:13px; color:#5A6470;
+  }
+  .caption span b{color:var(--delft-deep);}
+
+  /* ===== word explanation sections (core 4) ===== */
+  .word-section{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px 28px 24px;
+    margin-bottom:22px;
+  }
+  .word-head{display:flex; align-items:baseline; gap:14px; margin-bottom:6px; flex-wrap:wrap;}
+  .word-head .dutch{
+    font-family:'Fraunces', serif; font-weight:700; font-size:26px; color:var(--delft-deep);
+  }
+  .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.05em;
+    padding:3px 9px; border-radius:20px; font-weight:600;
+  }
+  .tag.eerst{background:#EFE6D8; color:var(--delft-deep);}
+  .tag.daarna{background:#DDEAE5; color:var(--sage);}
+  .tag.later{background:#F7DFD4; color:var(--orange);}
+  .tag.daarvoor{background:#F2DCE0; color:var(--tulip);}
+  .word-meaning{color:#4A5561; font-size:14.5px; margin:8px 0 18px;}
+  .word-meaning b{color:var(--ink);}
+
+  .examples{list-style:none; margin:0; padding:0; display:grid; gap:10px;}
+  .examples li{
+    display:grid; grid-template-columns:22px 1fr; gap:10px;
+    padding:10px 12px; background:var(--cream); border-radius:8px;
+    border-left:3px solid var(--line);
+  }
+  .word-section.eerst .examples li{border-left-color:var(--delft);}
+  .word-section.daarna .examples li{border-left-color:var(--sage);}
+  .word-section.later .examples li{border-left-color:var(--orange);}
+  .word-section.daarvoor .examples li{border-left-color:var(--tulip);}
+  .examples .n{font-family:'IBM Plex Mono', monospace; font-size:12px; color:#9AA2AB; padding-top:2px;}
+  .examples .nl{font-size:15px; color:var(--delft-deep); font-weight:500;}
+  .examples .zh{font-size:13.5px; color:#63707C; margin-top:2px;}
+
+  /* ===== full vocabulary overview ===== */
+  .overview-title{
+    font-family:'Fraunces', serif; font-size:22px; font-weight:700;
+    color:var(--delft-deep); margin:54px 0 4px;
+  }
+  .overview-sub{color:#6B7580; font-size:13.5px; margin-bottom:22px;}
+  .cat-legend{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:24px; font-size:12.5px; color:#5A6470;}
+  .cat-legend span{display:flex; align-items:center; gap:6px;}
+  .cat-dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+  .cat-legend .cat-dot{width:8px; height:8px;}
+
+  .cat-block{margin-bottom:30px;}
+  .cat-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .cat-name{
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13px;
+    letter-spacing:.03em; color:var(--delft-deep);
+  }
+  .cat-name .en{color:#9AA2AB; font-weight:500; margin-left:6px;}
+
+  .mini-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px;}
+  .mini-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px 12px;
+  }
+  .mini-head{display:flex; align-items:center; gap:4px; margin-bottom:2px; flex-wrap:wrap;}
+  .mini-head .dutch{font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:14.5px; color:var(--delft-deep);}
+  .mini-head .cn{font-size:12.5px; color:#7C8590; margin-left:4px;}
+  .mini-examples{list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px;}
+  .mini-examples li{font-size:12.5px; padding-top:4px; border-top:1px dashed var(--line);}
+  .mini-examples li:first-child{border-top:none; padding-top:0;}
+  .mini-examples .nl{color:var(--ink); display:inline;}
+  .mini-examples .zh{display:block; color:#8A929B; margin-top:1px; font-size:12px;}
+
+  /* ===== flashcards ===== */
+  .cards-title{
+    font-family:'Fraunces', serif; font-size:22px; font-weight:700;
+    color:var(--delft-deep); margin:54px 0 4px;
+  }
+  .cards-sub{color:#6B7580; font-size:13.5px; margin-bottom:22px;}
+  .card-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:16px; margin-bottom:8px;
+  }
+  .flip-card{perspective:1000px; height:180px; cursor:pointer;}
+  .flip-inner{
+    position:relative; width:100%; height:100%; text-align:center;
+    transition:transform .55s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:12px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:16px;
+    border:1px solid var(--line);
+  }
+  .face.front{background:var(--paper);}
+  .face.front .dutch{font-family:'Fraunces', serif; font-weight:700; font-size:24px; color:var(--delft-deep);}
+  .face.front .hint{font-size:11.5px; color:#9AA2AB; margin-top:10px; font-family:'IBM Plex Mono', monospace;}
+  .face.back{
+    background:var(--delft-deep); color:#F2EFE7; transform:rotateY(180deg);
+  }
+  .face.back .cn{font-family:'Fraunces', serif; font-size:19px; font-weight:600; margin-bottom:8px;}
+  .face.back .tip{font-size:12.5px; color:#C7D1DB; line-height:1.55;}
+
+  footer{margin-top:50px; font-size:12px; color:#9AA2AB; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Nederlandse tijdsvolgorde · 荷蘭語時間順序關聯詞</div>
+    <h1>先後與因果：時間關聯詞</h1>
+    <p>荷蘭語中 <b>eerst、daarna、later、daarvoor</b> 是最核心的四個時間先後詞，本教材先深入解析這四個字，之後再依「起始、承接、同時、稍後、之前、立即、結尾、從屬連接詞」八大類，整理荷蘭語中幾乎所有常見的時間先後／因果順序相關字詞——每個字詞皆附 3 個例句，並可點擊 🔊 聆聽發音。</p>
+  </header>
+
+  <div class="voice-panel">
+    <div class="vp-icon">🔊</div>
+    <div class="vp-text">
+      <div class="vp-title">發音語音選擇</div>
+      <div class="vp-sub" id="vpSub">正在載入可用語音…系統若內建荷蘭語（nl-NL／nl-BE）語音會優先列出。</div>
+    </div>
+    <select id="voiceSelect"></select>
+    <div class="vp-rate">
+      語速
+      <select id="rateSelect">
+        <option value="0.8">慢</option>
+        <option value="0.95" selected>正常</option>
+        <option value="1.15">快</option>
+      </select>
+    </div>
+    <button class="vp-test" id="vpTest">試聽 "Eerst, daarna, later."</button>
+  </div>
+
+  <div class="diagram">
+    <h2>兩種視角</h2>
+    <div class="track">
+      <div class="track-line"></div>
+      <div class="track-row">
+        <div class="node">
+          <div class="dot"></div>
+          <div class="word">daarvoor</div>
+          <div class="cn">在那之前</div>
+        </div>
+        <div class="node ref">
+          <div class="dot"></div>
+          <div class="word">nu / dat moment</div>
+          <div class="cn">參照點（現在／那時）</div>
+        </div>
+        <div class="node">
+          <div class="dot"></div>
+          <div class="word">eerst</div>
+          <div class="cn">先、首先</div>
+        </div>
+        <div class="node">
+          <div class="dot"></div>
+          <div class="word">daarna</div>
+          <div class="cn">緊接之後</div>
+        </div>
+        <div class="node">
+          <div class="dot"></div>
+          <div class="word">later</div>
+          <div class="cn">之後、稍後（較鬆散）</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <span><b>daarvoor</b> — 回顧、對比參照點之前</span>
+      <span><b>eerst → daarna</b> — 敘事鏈中緊密相連的兩步</span>
+      <span><b>later</b> — 時間跨度不定，可近可遠</span>
+    </div>
+  </div>
+
+  <!-- EERST -->
+  <div class="word-section eerst">
+    <div class="word-head">
+      <span class="dutch">eerst</span>
+      <button class="speak-btn" data-t="eerst">🔊</button>
+      <span class="tag eerst">序列起點</span>
+    </div>
+    <p class="word-meaning"><b>首先、先</b>——標示動作或事件序列中「最先」發生的一項，常與 daarna／dan 搭配，構成「先…然後…」的敘述。</p>
+    <ul class="examples">
+      <li><span class="n">1</span><div><div class="nl">Eerst doe ik mijn huiswerk, daarna ga ik sporten.<button class="speak-btn" data-t="Eerst doe ik mijn huiswerk, daarna ga ik sporten.">🔊</button></div><div class="zh">我先做作業，然後再去運動。</div></div></li>
+      <li><span class="n">2</span><div><div class="nl">Was eerst je handen voordat je gaat eten.<button class="speak-btn" data-t="Was eerst je handen voordat je gaat eten.">🔊</button></div><div class="zh">吃飯前先洗手。</div></div></li>
+      <li><span class="n">3</span><div><div class="nl">Ik wil eerst koffie drinken voor ik begin met werken.<button class="speak-btn" data-t="Ik wil eerst koffie drinken voor ik begin met werken.">🔊</button></div><div class="zh">我想先喝杯咖啡再開始工作。</div></div></li>
+      <li><span class="n">4</span><div><div class="nl">Eerst dacht ik dat het een grap was.<button class="speak-btn" data-t="Eerst dacht ik dat het een grap was.">🔊</button></div><div class="zh">起初我以為那只是個玩笑。</div></div></li>
+      <li><span class="n">5</span><div><div class="nl">Laten we eerst het probleem bespreken.<button class="speak-btn" data-t="Laten we eerst het probleem bespreken.">🔊</button></div><div class="zh">我們先討論一下這個問題吧。</div></div></li>
+    </ul>
+  </div>
+
+  <!-- DAARNA -->
+  <div class="word-section daarna">
+    <div class="word-head">
+      <span class="dutch">daarna</span>
+      <button class="speak-btn" data-t="daarna">🔊</button>
+      <span class="tag daarna">緊接其後</span>
+    </div>
+    <p class="word-meaning"><b>之後、接著</b>——表示緊接在前一件事之後發生，強調時間上的連貫性，常與 eerst 呼應使用。</p>
+    <ul class="examples">
+      <li><span class="n">1</span><div><div class="nl">We aten, daarna gingen we naar de bioscoop.<button class="speak-btn" data-t="We aten, daarna gingen we naar de bioscoop.">🔊</button></div><div class="zh">我們吃了飯，之後去看電影。</div></div></li>
+      <li><span class="n">2</span><div><div class="nl">Ze studeerde rechten en werkte daarna als advocaat.<button class="speak-btn" data-t="Ze studeerde rechten en werkte daarna als advocaat.">🔊</button></div><div class="zh">她讀了法律，之後當了律師。</div></div></li>
+      <li><span class="n">3</span><div><div class="nl">Hij douchte en kleedde zich daarna aan.<button class="speak-btn" data-t="Hij douchte en kleedde zich daarna aan.">🔊</button></div><div class="zh">他先淋浴，之後才穿衣服。</div></div></li>
+      <li><span class="n">4</span><div><div class="nl">Eerst regende het, daarna kwam de zon tevoorschijn.<button class="speak-btn" data-t="Eerst regende het, daarna kwam de zon tevoorschijn.">🔊</button></div><div class="zh">一開始下雨，之後太陽出來了。</div></div></li>
+      <li><span class="n">5</span><div><div class="nl">We bespraken het plan en gingen daarna naar huis.<button class="speak-btn" data-t="We bespraken het plan en gingen daarna naar huis.">🔊</button></div><div class="zh">我們討論了計畫，之後就回家了。</div></div></li>
+    </ul>
+  </div>
+
+  <!-- LATER -->
+  <div class="word-section later">
+    <div class="word-head">
+      <span class="dutch">later</span>
+      <button class="speak-btn" data-t="later">🔊</button>
+      <span class="tag later">鬆散未來</span>
+    </div>
+    <p class="word-meaning"><b>之後、稍後、後來</b>——語感比 daarna 更鬆散，時間跨度可長可短，常用於不確定的未來時刻，或回顧人生較晚的階段。</p>
+    <ul class="examples">
+      <li><span class="n">1</span><div><div class="nl">Ik bel je later terug.<button class="speak-btn" data-t="Ik bel je later terug.">🔊</button></div><div class="zh">我稍後回你電話。</div></div></li>
+      <li><span class="n">2</span><div><div class="nl">Later in zijn leven werd hij beroemd.<button class="speak-btn" data-t="Later in zijn leven werd hij beroemd.">🔊</button></div><div class="zh">他後來（人生較晚時期）成名了。</div></div></li>
+      <li><span class="n">3</span><div><div class="nl">We zien elkaar later deze week.<button class="speak-btn" data-t="We zien elkaar later deze week.">🔊</button></div><div class="zh">我們這週稍後見面。</div></div></li>
+      <li><span class="n">4</span><div><div class="nl">Dat probleem lossen we later wel op.<button class="speak-btn" data-t="Dat probleem lossen we later wel op.">🔊</button></div><div class="zh">那個問題我們之後再解決。</div></div></li>
+      <li><span class="n">5</span><div><div class="nl">Pas jaren later begreep ze wat er gebeurd was.<button class="speak-btn" data-t="Pas jaren later begreep ze wat er gebeurd was.">🔊</button></div><div class="zh">直到多年之後她才明白發生了什麼事。</div></div></li>
+    </ul>
+  </div>
+
+  <!-- DAARVOOR -->
+  <div class="word-section daarvoor">
+    <div class="word-head">
+      <span class="dutch">daarvoor</span>
+      <button class="speak-btn" data-t="daarvoor">🔊</button>
+      <span class="tag daarvoor">回顧參照</span>
+    </div>
+    <p class="word-meaning"><b>之前、在那之前</b>——以某個已知時間點為參照，回頭指向「在那之前」的時期或狀態，常用於介紹背景或對比現況。</p>
+    <ul class="examples">
+      <li><span class="n">1</span><div><div class="nl">Daarvoor woonde ik in Amsterdam.<button class="speak-btn" data-t="Daarvoor woonde ik in Amsterdam.">🔊</button></div><div class="zh">在那之前我住在阿姆斯特丹。</div></div></li>
+      <li><span class="n">2</span><div><div class="nl">Hij was ziek; daarvoor was hij nooit afwezig.<button class="speak-btn" data-t="Hij was ziek; daarvoor was hij nooit afwezig.">🔊</button></div><div class="zh">他生病了；在那之前他從沒缺席過。</div></div></li>
+      <li><span class="n">3</span><div><div class="nl">Wat deed je daarvoor voor werk?<button class="speak-btn" data-t="Wat deed je daarvoor voor werk?">🔊</button></div><div class="zh">你之前是做什麼工作的？</div></div></li>
+      <li><span class="n">4</span><div><div class="nl">We gingen naar het feest, maar daarvoor moesten we eerst boodschappen doen.<button class="speak-btn" data-t="We gingen naar het feest, maar daarvoor moesten we eerst boodschappen doen.">🔊</button></div><div class="zh">我們去了派對，但在那之前得先去買東西。</div></div></li>
+      <li><span class="n">5</span><div><div class="nl">Daarvoor had ze nog nooit gevlogen.<button class="speak-btn" data-t="Daarvoor had ze nog nooit gevlogen.">🔊</button></div><div class="zh">在那之前她從未搭過飛機。</div></div></li>
+    </ul>
+  </div>
+
+  <h2 class="overview-title">完整詞彙總覽</h2>
+  <p class="overview-sub">依「敘事位置」分成八類，每個字詞附 3 個例句，點擊 🔊 即可聆聽發音。</p>
+
+  <div class="cat-legend">
+    <span><i class="cat-dot" style="background:var(--delft)"></i>A 起始</span>
+    <span><i class="cat-dot" style="background:var(--sage)"></i>B 承接／順序</span>
+    <span><i class="cat-dot" style="background:var(--canal)"></i>C 同時</span>
+    <span><i class="cat-dot" style="background:var(--orange)"></i>D 稍後／未來</span>
+    <span><i class="cat-dot" style="background:var(--tulip)"></i>E 之前</span>
+    <span><i class="cat-dot" style="background:var(--gold)"></i>F 立即</span>
+    <span><i class="cat-dot" style="background:var(--plum)"></i>G 結尾</span>
+    <span><i class="cat-dot" style="background:var(--delft-deep)"></i>H 從屬連接詞</span>
+  </div>
+
+  <div id="overviewContainer"></div>
+
+  <h2 class="cards-title">字卡複習</h2>
+  <p class="cards-sub">點擊卡片可翻面，正面為荷蘭語（可點 🔊 發音），背面為中文意思與使用提示。</p>
+  <div id="cardsContainer"></div>
+
+  <footer>先後與因果關聯詞 · 荷蘭語時間順序字詞教材</footer>
+</div>
+
+<script>
+/* ============ 語音朗讀 ============ */
+let voices = [];
+const voiceSelect = document.getElementById('voiceSelect');
+const rateSelect = document.getElementById('rateSelect');
+const vpSub = document.getElementById('vpSub');
+
+function loadVoices(){
+  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  voiceSelect.innerHTML = '';
+  if(!voices.length){
+    voiceSelect.innerHTML = '<option value="">（語音載入中…）</option>';
+    return;
+  }
+  const dutch = voices.filter(v => v.lang.toLowerCase().startsWith('nl'));
+  const others = voices.filter(v => !v.lang.toLowerCase().startsWith('nl'));
+
+  if(dutch.length){
+    const og = document.createElement('optgroup');
+    og.label = '荷蘭語（推薦）';
+    dutch.forEach(v=>{
+      const o = document.createElement('option');
+      o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
+      og.appendChild(o);
+    });
+    voiceSelect.appendChild(og);
+    vpSub.textContent = `已找到 ${dutch.length} 個荷蘭語語音，建議優先使用。`;
+  } else {
+    vpSub.textContent = '目前瀏覽器／系統未內建荷蘭語語音，可先用其他語音聆聽近似發音，或於系統設定安裝荷蘭語語音套件。';
+  }
+  if(others.length){
+    const og2 = document.createElement('optgroup');
+    og2.label = '其他語音';
+    others.slice(0, 20).forEach(v=>{
+      const o = document.createElement('option');
+      o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
+      og2.appendChild(o);
+    });
+    voiceSelect.appendChild(og2);
+  }
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+} else {
+  vpSub.textContent = '此瀏覽器不支援語音朗讀功能（Web Speech API）。';
+  voiceSelect.innerHTML = '<option value="">不支援</option>';
+}
+
+function speak(text){
+  if(!('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  const selectedName = voiceSelect.value;
+  const v = voices.find(v => v.name === selectedName);
+  if(v){ utter.voice = v; utter.lang = v.lang; }
+  else { utter.lang = 'nl-NL'; }
+  utter.rate = parseFloat(rateSelect.value) || 0.95;
+  speechSynthesis.speak(utter);
+}
+
+document.getElementById('vpTest').addEventListener('click', ()=> speak('Eerst, daarna, later.'));
+
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.speak-btn');
+  if(btn){
+    e.stopPropagation();
+    speak(btn.dataset.t);
+  }
+});
+
+/* ============ 詞彙資料（8 大類，每字 3 例句）============ */
+const categories = [
+  {cat:"A 起始", en:"Beginning", color:"var(--delft)", words:[
+    {nl:"eerst", cn:"首先、先", tip:"標示序列中最先發生的動作，常搭配 daarna 使用。", ex:[
+      ["Eerst bel ik haar even.","我先打個電話給她。"],
+      ["Doe eerst je jas aan, het is koud buiten.","先穿上外套，外面很冷。"],
+      ["Wat moet ik eerst doen?","我應該先做什麼？"]]},
+    {nl:"allereerst", cn:"最先、首要", tip:"比 eerst 語氣更強調「第一優先」。", ex:[
+      ["Allereerst wil ik iedereen bedanken.","首先我想感謝大家。"],
+      ["Allereerst moeten we de regels doornemen.","我們首先得先過一遍規則。"],
+      ["Allereerst is veiligheid belangrijk.","首要的是安全。"]]},
+    {nl:"als eerste", cn:"作為第一個", tip:"強調「順位第一」，常指人或事物的名次。", ex:[
+      ["Zij kwam als eerste binnen.","她第一個進來。"],
+      ["Hij finishte als eerste.","他第一個抵達終點。"],
+      ["Wie mag als eerste kiezen?","誰可以第一個選？"]]},
+    {nl:"om te beginnen", cn:"首先（開場用語）", tip:"演講或說明開頭常用的引言語。", ex:[
+      ["Om te beginnen, dit is het plan.","首先，這是計畫。"],
+      ["Om te beginnen wil ik het probleem uitleggen.","首先我想先解釋問題。"],
+      ["Om te beginnen hebben we water nodig.","首先我們需要水。"]]},
+    {nl:"ten eerste", cn:"第一（列點）", tip:"列舉論點時使用，常搭配 ten tweede。", ex:[
+      ["Ten eerste is het te duur.","第一，這太貴了。"],
+      ["Ten eerste moeten we een besluit nemen.","第一，我們得先做決定。"],
+      ["Ten eerste, bedankt voor je geduld.","第一，謝謝你的耐心。"]]}
+  ]},
+  {cat:"B 承接／順序", en:"Sequence", color:"var(--sage)", words:[
+    {nl:"daarna", cn:"之後、接著", tip:"緊接在前一件事之後，強調時間上的連貫性。", ex:[
+      ["Daarna gaan we winkelen.","之後我們去購物。"],
+      ["We aten, daarna gingen we naar de bioscoop.","我們吃了飯，之後去看電影。"],
+      ["Was je handen, daarna kun je eten.","先洗手，之後就可以吃飯了。"]]},
+    {nl:"vervolgens", cn:"接著、隨後", tip:"比 daarna 更正式，常見於書面敘述。", ex:[
+      ["Vervolgens werd het plan goedgekeurd.","接著計畫獲得了核准。"],
+      ["Vervolgens gingen de deuren open.","接著門就打開了。"],
+      ["Vervolgens legde hij zijn keuze uit.","接著他解釋了自己的選擇。"]]},
+    {nl:"dan", cn:"然後", tip:"口語中最常用的順序連接詞，簡短直接。", ex:[
+      ["Eerst dit, dan dat.","先做這個，然後做那個。"],
+      ["Doe je huiswerk, dan mag je spelen.","先做作業，然後你就可以玩了。"],
+      ["We eten, dan gaan we slapen.","我們先吃飯，然後去睡覺。"]]},
+    {nl:"ten tweede / ten derde", cn:"第二／第三", tip:"與 ten eerste 搭配，列點論述時使用。", ex:[
+      ["Ten tweede duurt het te lang.","第二，這花太多時間。"],
+      ["Ten tweede is de kwaliteit niet goed.","第二，品質不太好。"],
+      ["Ten derde moeten we ook aan de kosten denken.","第三，我們還得考慮成本。"]]}
+  ]},
+  {cat:"C 同時", en:"Simultaneous", color:"var(--canal)", words:[
+    {nl:"tegelijkertijd", cn:"同時", tip:"強調兩件事在同一時刻發生。", ex:[
+      ["Ze lachte en huilde tegelijkertijd.","她同時又哭又笑。"],
+      ["We kunnen niet alles tegelijkertijd doen.","我們不能同時做所有事情。"],
+      ["De twee auto's vertrokken tegelijkertijd.","兩輛車同時出發。"]]},
+    {nl:"gelijktijdig", cn:"同時、同步", tip:"偏書面／技術語感，常用於流程描述。", ex:[
+      ["De twee projecten liepen gelijktijdig.","這兩個專案同步進行。"],
+      ["De lichten gingen gelijktijdig aan.","燈光同時亮起。"],
+      ["Beide teams begonnen gelijktijdig.","兩隊同時開始。"]]},
+    {nl:"ondertussen", cn:"與此同時", tip:"敘事中切換場景時常用，帶「同一時間」意味。", ex:[
+      ["Ondertussen begon het te regenen.","與此同時開始下雨了。"],
+      ["Ik kook, ondertussen kun jij de tafel dekken.","我在煮飯，與此同時你可以擺桌子。"],
+      ["Ondertussen was iedereen al vertrokken.","與此同時大家都已經離開了。"]]},
+    {nl:"intussen", cn:"在這期間、與此同時", tip:"與 ondertussen 相近，可互換使用。", ex:[
+      ["Intussen was het al donker geworden.","這期間天已經黑了。"],
+      ["Intussen bleef hij rustig wachten.","在這期間他仍然靜靜等待。"],
+      ["Intussen is er veel gebeurd.","在這期間發生了很多事。"]]},
+    {nl:"inmiddels", cn:"到目前為止、其間", tip:"強調從過去到現在這段期間的變化。", ex:[
+      ["Inmiddels is er veel veranderd.","到目前為止已經有很多改變了。"],
+      ["Inmiddels weet iedereen het nieuws.","目前為止大家都已經知道這消息了。"],
+      ["Inmiddels is het al drie jaar geleden.","到現在已經過了三年了。"]]}
+  ]},
+  {cat:"D 稍後／未來", en:"Later / Future", color:"var(--orange)", words:[
+    {nl:"later", cn:"之後、稍後、後來", tip:"時間跨度較鬆散，可指近未來也可指人生後期。", ex:[
+      ["Ik doe het later wel.","我之後再做。"],
+      ["We praten hier later nog over.","我們之後再談這件事。"],
+      ["Later begreep ze het pas echt.","後來她才真正理解。"]]},
+    {nl:"straks", cn:"待會兒", tip:"口語用詞，通常指幾分鐘到幾小時內。", ex:[
+      ["Ik zie je straks.","待會兒見。"],
+      ["Straks moet ik nog boodschappen doen.","待會兒我還得去買東西。"],
+      ["Kun je me straks even bellen?","你待會兒可以打給我嗎？"]]},
+    {nl:"binnenkort", cn:"不久後、即將", tip:"用於較確定即將發生的未來事件。", ex:[
+      ["We verhuizen binnenkort.","我們即將搬家。"],
+      ["Binnenkort begint het nieuwe schooljaar.","新學年不久後就要開始了。"],
+      ["Het boek verschijnt binnenkort.","這本書不久後就會出版。"]]},
+    {nl:"weldra", cn:"不久（書面）", tip:"文雅、正式用語，口語較少使用。", ex:[
+      ["Het antwoord komt weldra.","答案不久後就會出現。"],
+      ["Weldra zal alles duidelijk worden.","不久之後一切都會明朗。"],
+      ["De lente komt weldra.","春天即將到來。"]]},
+    {nl:"spoedig", cn:"很快、不久", tip:"常見於祝福語，如 spoedig herstel（早日康復）。", ex:[
+      ["Beterschap gewenst, spoedig herstel.","祝你早日康復。"],
+      ["We hopen op een spoedig antwoord.","我們希望能盡快得到回覆。"],
+      ["Het probleem werd spoedig opgelost.","問題很快就被解決了。"]]}
+  ]},
+  {cat:"E 之前", en:"Before", color:"var(--tulip)", words:[
+    {nl:"daarvoor", cn:"之前、在那之前", tip:"回頭指向某參照點之前的狀態，常用於介紹背景。", ex:[
+      ["Daarvoor woonde ik in Utrecht.","在那之前我住在烏特勒支。"],
+      ["Wat deed je daarvoor voor werk?","你之前是做什麼工作的？"],
+      ["Daarvoor had ze nog nooit gevlogen.","在那之前她從未搭過飛機。"]]},
+    {nl:"eerder", cn:"較早、之前", tip:"單純比較時間先後，不一定有明確參照點。", ex:[
+      ["Ik heb dat eerder gezien.","我之前看過這個。"],
+      ["Kun je eerder komen?","你可以早一點來嗎？"],
+      ["Eerder dit jaar verhuisde hij.","今年稍早他搬家了。"]]},
+    {nl:"vroeger", cn:"以前、從前", tip:"泛指較久遠的過去，帶懷舊語感。", ex:[
+      ["Vroeger fietste ik elke dag.","以前我每天騎腳踏車。"],
+      ["Vroeger was dit een klein dorp.","這裡以前是個小村莊。"],
+      ["Vroeger had ik meer tijd.","以前我有更多時間。"]]},
+    {nl:"voorheen", cn:"以前、先前", tip:"較正式，常用於說明「先前的狀態」。", ex:[
+      ["Voorheen heette deze straat anders.","這條街以前叫別的名字。"],
+      ["Voorheen werkte hij bij een bank.","他先前在一家銀行工作。"],
+      ["Voorheen was het hier rustiger.","這裡以前比較安靜。"]]},
+    {nl:"van tevoren / vooraf", cn:"事先、預先", tip:"強調在事件發生「之前」先做準備。", ex:[
+      ["Boek je kaartjes van tevoren.","請事先訂票。"],
+      ["Je moet vooraf betalen.","你必須預先付款。"],
+      ["Dat had je vooraf moeten zeggen.","你應該事先說的。"]]}
+  ]},
+  {cat:"F 立即", en:"Immediate", color:"var(--gold)", words:[
+    {nl:"meteen", cn:"立刻、馬上", tip:"日常口語最常用的「立即」表達。", ex:[
+      ["Ik kom meteen naar je toe.","我馬上過去找你。"],
+      ["Doe dat meteen.","馬上做那件事。"],
+      ["Ze herkende hem meteen.","她立刻就認出了他。"]]},
+    {nl:"direct", cn:"直接、馬上", tip:"與 meteen 相近，語感稍正式。", ex:[
+      ["Bel me direct terug.","馬上回電給我。"],
+      ["Hij antwoordde direct.","他馬上就回答了。"],
+      ["We beginnen direct met de vergadering.","我們馬上開始開會。"]]},
+    {nl:"onmiddellijk", cn:"立即（正式）", tip:"書面語感較強，常見於指令或公告。", ex:[
+      ["Kom onmiddellijk hierheen.","立刻過來這裡。"],
+      ["Het probleem moet onmiddellijk opgelost worden.","這個問題必須立即解決。"],
+      ["Ze vertrokken onmiddellijk na het nieuws.","他們得知消息後立刻離開了。"]]},
+    {nl:"zodra", cn:"一…就…", tip:"從屬連接詞，連接兩個緊接發生的動作。", ex:[
+      ["Bel me zodra je klaar bent.","你一準備好就打給我。"],
+      ["Zodra het regent, gaan we naar binnen.","一下雨我們就進屋。"],
+      ["Zodra hij thuiskwam, ging hij slapen.","他一到家就去睡了。"]]}
+  ]},
+  {cat:"G 結尾", en:"Conclusion", color:"var(--plum)", words:[
+    {nl:"tenslotte", cn:"最後、終於", tip:"用於列舉或敘事的收尾。", ex:[
+      ["Tenslotte wil ik iedereen bedanken.","最後我想感謝大家。"],
+      ["Tenslotte kwamen ze tot een akkoord.","最後他們達成了共識。"],
+      ["Tenslotte is het jouw keuze.","終究這是你的選擇。"]]},
+    {nl:"uiteindelijk", cn:"最終、到頭來", tip:"強調經過一番過程後的最終結果。", ex:[
+      ["Uiteindelijk koos ze voor Rotterdam.","她最終選擇了鹿特丹。"],
+      ["Uiteindelijk werkte het plan niet.","這個計畫最終沒有成功。"],
+      ["Uiteindelijk kwam alles goed.","到頭來一切都順利了。"]]},
+    {nl:"tot slot", cn:"最後（總結）", tip:"常見於演講或文章結尾的總結語。", ex:[
+      ["Tot slot, bedankt voor jullie komst.","最後，謝謝大家的到來。"],
+      ["Tot slot wil ik nog iets zeggen.","最後我還想說一件事。"],
+      ["Tot slot volgt een korte samenvatting.","最後附上簡短總結。"]]},
+    {nl:"eindelijk", cn:"終於", tip:"帶有「等待已久」的情感色彩。", ex:[
+      ["Eindelijk is het klaar!","終於完成了！"],
+      ["Eindelijk zag ze hem weer.","她終於又見到他了。"],
+      ["Eindelijk begrijp ik het.","我終於明白了。"]]},
+    {nl:"als laatste", cn:"作為最後一個", tip:"強調順位上的「最後」。", ex:[
+      ["Hij vertrok als laatste.","他最後一個離開。"],
+      ["Wie komt er als laatste binnen?","誰最後一個進來？"],
+      ["Ze eindigde als laatste in de race.","她在比賽中最後一名完賽。"]]}
+  ]},
+  {cat:"H 從屬連接詞", en:"Subordinating conjunctions", color:"var(--delft-deep)", words:[
+    {nl:"voordat", cn:"在…之前", tip:"連接兩個子句，表示時間先後。", ex:[
+      ["Voordat je gaat, sluit de deur.","你走之前，把門關上。"],
+      ["Was je handen voordat je eet.","吃飯前先洗手。"],
+      ["Voordat het donker wordt, moeten we thuis zijn.","天黑之前我們得到家。"]]},
+    {nl:"nadat", cn:"在…之後", tip:"與 voordat 相對，連接子句表示先後。", ex:[
+      ["Nadat hij at, ging hij slapen.","他吃完之後就去睡了。"],
+      ["Nadat ze het nieuws hoorde, belde ze meteen.","她聽到消息後馬上打了電話。"],
+      ["Nadat de regen stopte, gingen we naar buiten.","雨停之後我們就出去了。"]]},
+    {nl:"terwijl", cn:"當…的時候／然而", tip:"可表同時發生，也可表對比轉折。", ex:[
+      ["Ze las terwijl hij kookte.","他煮飯的時候她在看書。"],
+      ["Terwijl ik werkte, sliep de kat.","我工作的時候貓在睡覺。"],
+      ["Hij bleef kalm, terwijl iedereen paniekte.","大家都在恐慌，然而他卻保持冷靜。"]]},
+    {nl:"totdat", cn:"直到…為止", tip:"表示動作持續到某個時間點結束。", ex:[
+      ["Wacht totdat ik terug ben.","等到我回來為止。"],
+      ["Ze bleef zoeken totdat ze het vond.","她一直找，直到找到為止。"],
+      ["We wachten totdat het stopt met regenen.","我們等到雨停為止。"]]},
+    {nl:"toen", cn:"當時、那時", tip:"僅用於過去式的單一事件敘述。", ex:[
+      ["Toen ik jong was, reisde ik veel.","我年輕的時候常常旅行。"],
+      ["Toen de bel ging, stond iedereen op.","鈴響的時候大家都站了起來。"],
+      ["Ik woonde in Gent, toen ik studeerde.","我讀書的時候住在根特。"]]},
+    {nl:"wanneer", cn:"當…時候", tip:"用於一般或條件性的時間子句、疑問句。", ex:[
+      ["Wanneer kom je aan?","你什麼時候到？"],
+      ["Ik weet niet wanneer hij terugkomt.","我不知道他什麼時候回來。"],
+      ["Wanneer het klaar is, laat het me weten.","完成的時候告訴我一聲。"]]},
+    {nl:"sinds / sindsdien", cn:"自從／從那時起", tip:"表示從某時間點延續至今的狀態。", ex:[
+      ["Sindsdien heb ik haar niet meer gezien.","從那時起我就沒再見過她。"],
+      ["Sinds vorig jaar woon ik in Rotterdam.","從去年起我就住在鹿特丹。"],
+      ["Sindsdien is alles anders.","從那時起一切都不同了。"]]}
+  ]}
+];
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---- render overview mini-cards ---- */
+const overviewContainer = document.getElementById('overviewContainer');
+categories.forEach(cat=>{
+  const block = document.createElement('div');
+  block.className = 'cat-block';
+  block.innerHTML = `<div class="cat-head"><i class="cat-dot" style="background:${cat.color}"></i><span class="cat-name">${cat.cat} <span class="en">${cat.en}</span></span></div>`;
+  const grid = document.createElement('div');
+  grid.className = 'mini-grid';
+  cat.words.forEach(w=>{
+    const card = document.createElement('div');
+    card.className = 'mini-card';
+    const exHtml = w.ex.map(([nl,zh])=>`<li><span class="nl">${escapeHtml(nl)}</span><button class="speak-btn" data-t="${escapeHtml(nl)}">🔊</button><span class="zh">${escapeHtml(zh)}</span></li>`).join('');
+    card.innerHTML = `
+      <div class="mini-head">
+        <span class="dutch">${escapeHtml(w.nl)}</span>
+        <button class="speak-btn" data-t="${escapeHtml(w.nl.split(' / ')[0])}">🔊</button>
+        <span class="cn">${escapeHtml(w.cn)}</span>
+      </div>
+      <ul class="mini-examples">${exHtml}</ul>`;
+    grid.appendChild(card);
+  });
+  block.appendChild(grid);
+  overviewContainer.appendChild(block);
+});
+
+/* ---- render flashcards (reuse same data) ---- */
+const cardsContainer = document.getElementById('cardsContainer');
+categories.forEach(cat=>{
+  const heading = document.createElement('div');
+  heading.className = 'cat-head';
+  heading.style.marginTop = '26px';
+  heading.innerHTML = `<i class="cat-dot" style="background:${cat.color}"></i><span class="cat-name">${cat.cat}</span>`;
+  cardsContainer.appendChild(heading);
+
+  const gridEl = document.createElement('div');
+  gridEl.className = 'card-grid';
+  cardsContainer.appendChild(gridEl);
+
+  cat.words.forEach(w=>{
+    const card = document.createElement('div');
+    card.className = 'flip-card';
+    const speakWord = w.nl.split(' / ')[0];
+    card.innerHTML = `
+      <div class="flip-inner">
+        <div class="face front">
+          <div class="dutch">${escapeHtml(w.nl)}</div>
+          <button class="speak-btn" data-t="${escapeHtml(speakWord)}">🔊</button>
+          <div class="hint">點擊卡片翻面 →</div>
+        </div>
+        <div class="face back">
+          <div class="cn">${escapeHtml(w.cn)}</div>
+          <div class="tip">${escapeHtml(w.tip)}</div>
+        </div>
+      </div>`;
+    card.querySelector('.flip-inner').addEventListener('click', (e)=>{
+      if(e.target.closest('.speak-btn')) return;
+      card.classList.toggle('flipped');
+    });
+    gridEl.appendChild(card);
+  });
+});
+</script>
+</body>
+</html>
