@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>先後關聯詞：荷蘭語時間順序字詞（含發音）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -223,6 +224,66 @@
   .face.back .tip{font-size:12.5px; color:#C7D1DB; line-height:1.55;}
 
   footer{margin-top:50px; font-size:12px; color:#9AA2AB; text-align:center;}
+
+  /* ===================================================== */
+  /* 響應式排版：手機與小螢幕                                  */
+  /* ===================================================== */
+  @media (max-width: 760px){
+    body{padding:28px 14px 60px;}
+    header{margin-bottom:22px;}
+    header p{font-size:14.5px;}
+
+    .voice-panel{padding:16px 16px; gap:10px;}
+    .voice-panel .vp-text{min-width:100%; order:1;}
+    select#voiceSelect{flex:1 1 100%; max-width:none; order:2;}
+    .vp-rate{order:3;}
+    .vp-test{flex:1 1 100%; order:4; padding:10px 14px;}
+
+    .diagram{padding:20px 16px 18px; margin-bottom:34px;}
+    .diagram h2{font-size:17px; margin-bottom:16px;}
+
+    /* 時間軸在手機上改為垂直排列 */
+    .track{padding:0;}
+    .track-line{
+      left:5px; right:auto; top:0; bottom:0; width:2px; height:auto;
+      background:repeating-linear-gradient(180deg, var(--canal) 0 6px, transparent 6px 11px);
+    }
+    .track-row{flex-direction:column; align-items:stretch; gap:18px;}
+    .node{
+      flex:none; text-align:left; padding:0 0 0 26px; position:relative;
+    }
+    .node .dot{
+      position:absolute; left:0; top:3px; margin:0;
+    }
+
+    .word-section{padding:20px 18px 18px; margin-bottom:16px;}
+    .word-head .dutch{font-size:22px;}
+    .examples .nl{font-size:14px;}
+
+    .overview-title, .cards-title{font-size:19px; margin-top:40px;}
+    .mini-grid{grid-template-columns:1fr; gap:10px;}
+    .mini-card{padding:12px 14px 10px;}
+
+    .card-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px;}
+    .flip-card{height:170px;}
+    .face{padding:12px;}
+    .face.front .dutch{font-size:19px;}
+    .face.back .cn{font-size:16px;}
+    .face.back .tip{font-size:12px;}
+
+    .cat-legend{gap:10px 14px; font-size:12px;}
+  }
+
+  @media (max-width: 420px){
+    h1{font-size:26px;}
+    .voice-panel{flex-direction:column; align-items:stretch;}
+    .card-grid{grid-template-columns:repeat(2,1fr);}
+  }
+
+  /* 觸控裝置：加大可點擊區域 */
+  @media (hover: none){
+    .speak-btn{width:26px; height:26px; font-size:12px;}
+  }
 </style>
 </head>
 <body>
@@ -238,7 +299,7 @@
     <div class="vp-icon">🔊</div>
     <div class="vp-text">
       <div class="vp-title">發音語音選擇</div>
-      <div class="vp-sub" id="vpSub">正在載入可用語音…系統若內建荷蘭語（nl-NL／nl-BE）語音會優先列出。</div>
+      <div class="vp-sub" id="vpSub">正在載入可用語音…僅保留荷蘭語 Ellen (nl-BE) 與 Xander (nl-NL) 兩個語音。</div>
     </div>
     <select id="voiceSelect"></select>
     <div class="vp-rate">
@@ -396,31 +457,23 @@ function loadVoices(){
     voiceSelect.innerHTML = '<option value="">（語音載入中…）</option>';
     return;
   }
-  const dutch = voices.filter(v => v.lang.toLowerCase().startsWith('nl'));
-  const others = voices.filter(v => !v.lang.toLowerCase().startsWith('nl'));
+  const allDutch = voices.filter(v => v.lang.toLowerCase().startsWith('nl'));
+  // 只保留指定的兩個荷蘭語語音：Ellen (nl-BE) 與 Xander (nl-NL)
+  const preferred = allDutch.filter(v => /ellen|xander/i.test(v.name));
+  const dutch = preferred.length ? preferred : allDutch;
 
   if(dutch.length){
-    const og = document.createElement('optgroup');
-    og.label = '荷蘭語（推薦）';
     dutch.forEach(v=>{
       const o = document.createElement('option');
       o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
-      og.appendChild(o);
+      voiceSelect.appendChild(o);
     });
-    voiceSelect.appendChild(og);
-    vpSub.textContent = `已找到 ${dutch.length} 個荷蘭語語音，建議優先使用。`;
+    vpSub.textContent = preferred.length
+      ? `已找到 Ellen (nl-BE) 與 Xander (nl-NL) 荷蘭語語音。`
+      : `未找到名為 Ellen／Xander 的語音，已列出系統內建的荷蘭語語音（共 ${dutch.length} 個）。`;
   } else {
-    vpSub.textContent = '目前瀏覽器／系統未內建荷蘭語語音，可先用其他語音聆聽近似發音，或於系統設定安裝荷蘭語語音套件。';
-  }
-  if(others.length){
-    const og2 = document.createElement('optgroup');
-    og2.label = '其他語音';
-    others.slice(0, 20).forEach(v=>{
-      const o = document.createElement('option');
-      o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
-      og2.appendChild(o);
-    });
-    voiceSelect.appendChild(og2);
+    voiceSelect.innerHTML = '<option value="">（未偵測到荷蘭語語音）</option>';
+    vpSub.textContent = '目前瀏覽器／系統未內建荷蘭語語音（如 Ellen nl-BE、Xander nl-NL）。可於系統設定安裝荷蘭語語音套件後重新整理頁面。';
   }
 }
 if('speechSynthesis' in window){
