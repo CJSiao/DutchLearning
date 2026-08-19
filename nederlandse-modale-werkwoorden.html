@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nederlandse Modale Werkwoorden — Woordkaarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F1E6;
+    --bg-alt:#ECE4CF;
+    --ink:#182645;
+    --ink-soft:#3F4E6E;
+    --blue:#20439C;
+    --blue-deep:#0F2149;
+    --gold:#B6860B;
+    --gold-soft:#E8C766;
+    --card-bg:#FFFDF8;
+    --line:#CBBF9C;
+    --line-soft:#DED4B6;
+    --radius:14px;
+    --font-display:'Fraunces', 'Noto Sans TC', serif;
+    --font-body:'IBM Plex Sans','Noto Sans TC',sans-serif;
+    --font-mono:'Space Mono', monospace;
+    --shadow: 0 8px 24px -12px rgba(15,33,73,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 8%, rgba(32,67,156,0.06), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(182,134,11,0.08), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 20px 80px;}
+
+  /* Tile motif divider */
+  .tile-rule{
+    height:10px;
+    background-image: repeating-linear-gradient(135deg, var(--blue) 0 3px, transparent 3px 16px);
+    opacity:0.35;
+    border-radius:4px;
+    margin:18px 0 30px;
+  }
+
+  header{
+    padding:28px 26px 24px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background: linear-gradient(180deg, rgba(255,253,248,0.7), rgba(255,253,248,0.35));
+    box-shadow: var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(45deg, var(--blue) 0 1.5px, transparent 1.5px 22px);
+    opacity:0.05;
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(28px, 5vw, 42px);
+    margin:0 0 6px;
+    color:var(--blue-deep);
+  }
+  .subtitle{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:20px;
+    align-items:flex-end;
+  }
+  .control-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .control-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .lang-buttons{display:flex; gap:6px;}
+  .lang-btn, select{
+    font-family:var(--font-body);
+    font-size:14px;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--card-bg);
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .lang-btn:hover, select:hover{border-color:var(--blue);}
+  .lang-btn.active{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#fff;
+  }
+  select{ padding:8px 12px; min-width:220px; }
+  .voice-status{
+    font-size:12px;
+    color:var(--ink-soft);
+    max-width:260px;
+  }
+  .voice-status.warn{color:#8a4b0b;}
+
+  section{margin-top:38px;}
+  .section-title{
+    font-family:var(--font-display);
+    font-size:clamp(20px,3vw,26px);
+    font-weight:600;
+    color:var(--blue-deep);
+    margin:0 0 4px;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .section-hint{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px, 1fr));
+    gap:18px;
+  }
+
+  .conjugation-box{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--card-bg);
+    box-shadow:var(--shadow);
+    padding:18px 20px;
+    margin-bottom:22px;
+  }
+  .conjugation-scroll{overflow-x:auto;}
+  .conjugation-table{
+    width:100%;
+    min-width:480px;
+    border-collapse:collapse;
+    font-family:var(--font-mono);
+    font-size:13px;
+  }
+  .conjugation-table th{
+    text-align:left;
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:12px;
+    color:var(--ink-soft);
+    padding:6px 10px;
+    border-bottom:2px solid var(--line);
+  }
+  .conjugation-table td{
+    padding:8px 10px;
+    border-bottom:1px dashed var(--line-soft);
+    white-space:nowrap;
+  }
+  .conjugation-table td.ct-verb{
+    font-family:var(--font-display);
+    font-weight:600;
+    color:var(--blue-deep);
+    font-size:15px;
+  }
+  .conjugation-table td.ct-form{color:var(--blue); font-weight:700;}
+  .conjugation-table td.ct-form .speak-btn{margin-left:4px; vertical-align:middle;}
+
+  /* Flip card */
+  .card{
+    perspective:1400px;
+    min-height:230px;
+  }
+  .card-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    min-height:230px;
+    transition:transform .55s cubic-bezier(.2,.85,.35,1);
+    transform-style:preserve-3d;
+    cursor:pointer;
+  }
+  .card.flipped .card-inner{transform:rotateY(180deg);}
+  .card-face{
+    position:absolute; inset:0;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    background:var(--card-bg);
+    box-shadow:var(--shadow);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+  }
+  .card-face.back{transform:rotateY(180deg);}
+  .card-face::after{
+    content:"";
+    position:absolute; left:20px; right:20px; bottom:14px;
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+  }
+  .card-word{
+    font-family:var(--font-display);
+    font-size:28px;
+    font-weight:700;
+    color:var(--blue-deep);
+    margin:0 0 8px;
+  }
+  .card-meaning-preview{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .card-word-solo{
+    flex:1;
+    display:flex;
+    align-items:center;
+    font-size:34px;
+    margin:0;
+  }
+  .card-hint{
+    margin-top:auto;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:0.8;
+  }
+  .speak-btn{
+    align-self:flex-start;
+    margin-top:14px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--blue);
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:9px 16px;
+    font-family:var(--font-body);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .speak-btn:hover{background:var(--blue-deep);}
+  .speak-btn:active{transform:scale(0.96);}
+  .speak-btn.small{
+    padding:5px 11px;
+    font-size:12px;
+    background:transparent;
+    color:var(--blue);
+    border:1px solid var(--line);
+  }
+  .speak-btn.small:hover{background:var(--bg-alt); color:var(--blue-deep);}
+  .speak-icon{font-size:13px;}
+
+  .field-label{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:10px 0 3px;
+  }
+  .meaning-text{font-size:14px; color:var(--ink); margin:0;}
+
+  .forms-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:6px;
+    font-family:var(--font-mono);
+    font-size:13px;
+  }
+  .forms-table td{
+    padding:5px 0;
+    border-bottom:1px dashed var(--line-soft);
+  }
+  .forms-table td.form-label{color:var(--ink-soft); width:55%;}
+  .forms-table td.form-word{
+    text-align:right;
+    color:var(--blue-deep);
+    font-weight:700;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:6px;
+  }
+  .forms-table tr:last-child td{border-bottom:none;}
+
+  .example-block{
+    background:var(--bg-alt);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-top:8px;
+  }
+  .example-nl{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:16px;
+    color:var(--blue-deep);
+    margin:0 0 4px;
+  }
+  .example-tr{font-size:13px; color:var(--ink-soft); margin:0;}
+
+  footer{
+    margin-top:50px;
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+
+  @media (max-width:480px){
+    .wrap{padding:14px 12px 60px;}
+    header{padding:20px 16px;}
+    .controls{gap:10px;}
+    select{min-width:0; flex:1;}
+    .grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow" id="eyebrow">NT2 · Woordkaarten</p>
+    <h1 id="pageTitle">Nederlandse Modale Werkwoorden</h1>
+    <p class="subtitle" id="pageSubtitle">Word cards &amp; pronunciation practice</p>
+
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label" id="langLabel">Interface language</span>
+        <div class="lang-buttons" id="langButtons">
+          <button class="lang-btn" data-lang="zh">繁體中文</button>
+          <button class="lang-btn" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="de">Deutsch</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label" id="voiceLabel">Voice</span>
+        <select id="voiceSelect"></select>
+        <span class="voice-status" id="voiceStatus"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="tile-rule"></div>
+
+  <section>
+    <h2 class="section-title" id="sectionCoreTitle">① 核心情態動詞</h2>
+    <p class="section-hint" id="sectionCoreHint">Tap card to flip</p>
+    <div class="conjugation-box" id="coreConjugationWrap"></div>
+    <div class="grid" id="coreGrid"></div>
+  </section>
+
+  <section>
+    <h2 class="section-title" id="sectionSemiTitle">② 常見「半情態」動詞</h2>
+    <p class="section-hint" id="sectionSemiHint">Tap card to flip</p>
+    <div class="grid" id="semiGrid"></div>
+  </section>
+
+  <footer>
+    <span id="footerNote">Text-to-speech uses your device/browser's Dutch voices (Ellen · nl-BE, Xander · nl-NL). Voice availability depends on your operating system.</span>
+  </footer>
+
+</div>
+
+<script>
+/* ---------------- UI TEXT ---------------- */
+const UI = {
+  zh:{
+    eyebrow:"NT2 · 單字卡",
+    title:"荷蘭語情態動詞",
+    subtitle:"單字卡與發音練習",
+    langLabel:"介面語言",
+    voiceLabel:"語音",
+    sectionCore:"① 核心情態動詞",
+    sectionSemi:"② 常見「半情態」動詞",
+    hint:"點擊卡片翻面",
+    play:"播放",
+    playAll:"播放全部變位",
+    meaning:"意思",
+    forms:"變位",
+    example:"例句",
+    ik:"我 (ik)",
+    hijzij:"他/她 (hij/zij)",
+    wij:"我們 (wij)",
+    voiceNone:"找不到荷蘭語語音，發音功能可能無法使用。",
+    voiceFound:"目前使用語音：",
+    footer:"文字轉語音使用您裝置／瀏覽器內建的荷蘭語語音（Ellen · nl-BE、Xander · nl-NL）。語音是否可用取決於作業系統設定。"
+  },
+  en:{
+    eyebrow:"NT2 · Word Cards",
+    title:"Dutch Modal Verbs",
+    subtitle:"Word cards & pronunciation practice",
+    langLabel:"Interface language",
+    voiceLabel:"Voice",
+    sectionCore:"① Core Modal Verbs",
+    sectionSemi:"② Common “Semi-modal” Verbs",
+    hint:"Tap card to flip",
+    play:"Play",
+    playAll:"Play all forms",
+    meaning:"Meaning",
+    forms:"Conjugation",
+    example:"Example",
+    ik:"I (ik)",
+    hijzij:"he/she (hij/zij)",
+    wij:"we (wij)",
+    voiceNone:"No Dutch voice found — pronunciation playback may not work.",
+    voiceFound:"Using voice:",
+    footer:"Text-to-speech uses your device/browser's built-in Dutch voices (Ellen · nl-BE, Xander · nl-NL). Availability depends on your operating system."
+  },
+  de:{
+    eyebrow:"NT2 · Lernkarten",
+    title:"Niederländische Modalverben",
+    subtitle:"Lernkarten & Ausspracheübung",
+    langLabel:"Oberflächensprache",
+    voiceLabel:"Stimme",
+    sectionCore:"① Kernmodalverben",
+    sectionSemi:"② Gebräuchliche „Halbmodal“-Verben",
+    hint:"Karte antippen zum Umdrehen",
+    play:"Abspielen",
+    playAll:"Alle Formen abspielen",
+    meaning:"Bedeutung",
+    forms:"Konjugation",
+    example:"Beispiel",
+    ik:"ich (ik)",
+    hijzij:"er/sie (hij/zij)",
+    wij:"wir (wij)",
+    voiceNone:"Keine niederländische Stimme gefunden — Aussprache-Wiedergabe funktioniert eventuell nicht.",
+    voiceFound:"Verwendete Stimme:",
+    footer:"Die Sprachausgabe nutzt die im Gerät/Browser installierten niederländischen Stimmen (Ellen · nl-BE, Xander · nl-NL). Verfügbarkeit hängt vom Betriebssystem ab."
+  }
+};
+let currentLang = "zh";
+
+/* ---------------- WORD DATA ---------------- */
+const coreVerbs = [
+  { nl:"kunnen", forms:{ik:"kan", hijzij:"kan", wij:"kunnen"},
+    meaning:{zh:"能、會", en:"can, to be able to", de:"können, imstande sein"},
+    example:{ nl:"Ik kan goed zwemmen.", zh:"我很會游泳。", en:"I can swim well.", de:"Ich kann gut schwimmen." } },
+  { nl:"mogen", forms:{ik:"mag", hijzij:"mag", wij:"mogen"},
+    meaning:{zh:"可以、被允許", en:"may, to be allowed to", de:"dürfen"},
+    example:{ nl:"Mag ik naar buiten?", zh:"我可以出去嗎？", en:"May I go outside?", de:"Darf ich nach draußen gehen?" } },
+  { nl:"moeten", forms:{ik:"moet", hijzij:"moet", wij:"moeten"},
+    meaning:{zh:"必須、得", en:"must, to have to", de:"müssen"},
+    example:{ nl:"Ik moet nu naar huis.", zh:"我現在必須回家。", en:"I have to go home now.", de:"Ich muss jetzt nach Hause." } },
+  { nl:"willen", forms:{ik:"wil", hijzij:"wil", wij:"willen"},
+    meaning:{zh:"想要、願意", en:"to want, to wish", de:"wollen"},
+    example:{ nl:"Ik wil een kopje koffie.", zh:"我想要一杯咖啡。", en:"I want a cup of coffee.", de:"Ich möchte eine Tasse Kaffee." } },
+  { nl:"zullen", forms:{ik:"zal", hijzij:"zal", wij:"zullen"},
+    meaning:{zh:"將會、應該", en:"will, shall", de:"werden (Futur), sollen"},
+    example:{ nl:"Ik zal je morgen bellen.", zh:"我明天會打給你。", en:"I will call you tomorrow.", de:"Ich werde dich morgen anrufen." } },
+  { nl:"zouden", forms:{ik:"zou", hijzij:"zou", wij:"zouden"},
+    meaning:{zh:"本來會、應該、假設", en:"would (conditional)", de:"würden"},
+    example:{ nl:"Ik zou dat niet doen.", zh:"（如果是我）我不會那樣做。", en:"I wouldn't do that.", de:"Ich würde das nicht tun." } },
+];
+
+const semiVerbs = [
+  { nl:"hoeven", meaning:{zh:"不必", en:"need not, don't have to", de:"nicht müssen, brauchen"},
+    example:{ nl:"Je hoeft niet te komen.", zh:"你不必來。", en:"You don't have to come.", de:"Du musst nicht kommen." } },
+  { nl:"durven", meaning:{zh:"敢", en:"to dare", de:"sich trauen, wagen"},
+    example:{ nl:"Ik durf niet te vragen.", zh:"我不敢問。", en:"I don't dare to ask.", de:"Ich traue mich nicht zu fragen." } },
+  { nl:"blijken", meaning:{zh:"顯示、結果是", en:"to turn out (to be)", de:"sich herausstellen"},
+    example:{ nl:"Het blijkt moeilijk te zijn.", zh:"結果證明這很難。", en:"It turns out to be difficult.", de:"Es stellt sich heraus, dass es schwierig ist." } },
+  { nl:"lijken", meaning:{zh:"似乎、看起來", en:"to seem, to appear", de:"scheinen"},
+    example:{ nl:"Het lijkt moeilijk te zijn.", zh:"這似乎很難。", en:"It seems to be difficult.", de:"Es scheint schwierig zu sein." } },
+];
+
+/* ---------------- TTS ---------------- */
+let dutchVoices = [];
+let selectedVoice = null;
+
+function loadVoices(){
+  const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  dutchVoices = all.filter(v => /^nl(-|_)/i.test(v.lang));
+  const select = document.getElementById('voiceSelect');
+  select.innerHTML = "";
+
+  if(dutchVoices.length === 0){
+    const opt = document.createElement('option');
+    opt.textContent = "—";
+    select.appendChild(opt);
+    select.disabled = true;
+    updateVoiceStatus(false);
+    return;
+  }
+  select.disabled = false;
+
+  // Prefer Xander (nl-NL) then Ellen (nl-BE), else first available
+  dutchVoices.sort((a,b) => {
+    const rank = v => /xander/i.test(v.name) ? 0 : /ellen/i.test(v.name) ? 1 : 2;
+    return rank(a) - rank(b);
+  });
+
+  dutchVoices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${v.name} (${v.lang})`;
+    select.appendChild(opt);
+  });
+  select.value = 0;
+  selectedVoice = dutchVoices[0];
+  updateVoiceStatus(true);
+}
+
+function updateVoiceStatus(found){
+  const t = UI[currentLang];
+  const el = document.getElementById('voiceStatus');
+  if(found && selectedVoice){
+    el.textContent = t.voiceFound + " " + selectedVoice.name;
+    el.classList.remove('warn');
+  } else {
+    el.textContent = t.voiceNone;
+    el.classList.add('warn');
+  }
+}
+
+document.getElementById('voiceSelect').addEventListener('change', e => {
+  selectedVoice = dutchVoices[e.target.value];
+  updateVoiceStatus(true);
+});
+
+function speak(text){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  if(selectedVoice){
+    utter.voice = selectedVoice;
+    utter.lang = selectedVoice.lang;
+  } else {
+    utter.lang = "nl-NL";
+  }
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+/* ---------------- RENDER ---------------- */
+function svgSpeaker(){
+  return '<span class="speak-icon">🔊</span>';
+}
+
+function renderCore(){
+  const grid = document.getElementById('coreGrid');
+  grid.innerHTML = "";
+  coreVerbs.forEach(v => {
+    const t = UI[currentLang];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face front">
+          <p class="card-word card-word-solo">${v.nl}</p>
+          <button class="speak-btn" data-say="${v.nl}">${svgSpeaker()} ${t.play}</button>
+          <span class="card-hint">${t.hint}</span>
+        </div>
+        <div class="card-face back">
+          <p class="card-word" style="font-size:20px;">${v.nl}</p>
+          <p class="field-label">${t.meaning}</p>
+          <p class="meaning-text">${v.meaning[currentLang]}</p>
+          <p class="field-label">${t.example}</p>
+          <div class="example-block">
+            <p class="example-nl">${v.example.nl}</p>
+            <p class="example-tr">${v.example[currentLang]}</p>
+            <button class="speak-btn small" data-say="${v.example.nl}" style="margin-top:8px;">${svgSpeaker()} ${t.play}</button>
+          </div>
+        </div>
+      </div>`;
+    attachCardEvents(card);
+    grid.appendChild(card);
+  });
+}
+
+function renderCoreConjugationTable(){
+  const t = UI[currentLang];
+  const wrap = document.getElementById('coreConjugationWrap');
+  let rows = coreVerbs.map(v => `
+    <tr>
+      <td class="ct-verb">${v.nl}</td>
+      <td class="ct-form">${v.forms.ik} <button class="speak-btn small" data-say="${v.forms.ik}">${svgSpeaker()}</button></td>
+      <td class="ct-form">${v.forms.hijzij} <button class="speak-btn small" data-say="${v.forms.hijzij}">${svgSpeaker()}</button></td>
+      <td class="ct-form">${v.forms.wij} <button class="speak-btn small" data-say="${v.forms.wij}">${svgSpeaker()}</button></td>
+    </tr>`).join('');
+  wrap.innerHTML = `
+    <p class="field-label" style="margin:0 0 8px;">${t.forms}</p>
+    <div class="conjugation-scroll">
+      <table class="conjugation-table">
+        <thead>
+          <tr><th></th><th>${t.ik}</th><th>${t.hijzij}</th><th>${t.wij}</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  wrap.querySelectorAll('.speak-btn').forEach(btn => {
+    btn.addEventListener('click', () => speak(btn.dataset.say));
+  });
+}
+
+function renderSemi(){
+  const grid = document.getElementById('semiGrid');
+  grid.innerHTML = "";
+  semiVerbs.forEach(v => {
+    const t = UI[currentLang];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face front">
+          <p class="card-word card-word-solo">${v.nl}</p>
+          <button class="speak-btn" data-say="${v.nl}">${svgSpeaker()} ${t.play}</button>
+          <span class="card-hint">${t.hint}</span>
+        </div>
+        <div class="card-face back">
+          <p class="card-word" style="font-size:20px;">${v.nl}</p>
+          <p class="field-label">${t.meaning}</p>
+          <p class="meaning-text">${v.meaning[currentLang]}</p>
+          <p class="field-label">${t.example}</p>
+          <div class="example-block">
+            <p class="example-nl">${v.example.nl}</p>
+            <p class="example-tr">${v.example[currentLang]}</p>
+            <button class="speak-btn small" data-say="${v.example.nl}" style="margin-top:8px;">${svgSpeaker()} ${t.play}</button>
+          </div>
+        </div>
+      </div>`;
+    attachCardEvents(card);
+    grid.appendChild(card);
+  });
+}
+
+function attachCardEvents(card){
+  card.addEventListener('click', (e) => {
+    if(e.target.closest('.speak-btn')) return;
+    card.classList.toggle('flipped');
+  });
+  card.querySelectorAll('.speak-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speak(btn.dataset.say);
+    });
+  });
+}
+
+/* ---------------- LANGUAGE SWITCH ---------------- */
+function applyLang(lang){
+  currentLang = lang;
+  const t = UI[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang;
+  document.getElementById('eyebrow').textContent = t.eyebrow;
+  document.getElementById('pageTitle').textContent = t.title;
+  document.getElementById('pageSubtitle').textContent = t.subtitle;
+  document.getElementById('langLabel').textContent = t.langLabel;
+  document.getElementById('voiceLabel').textContent = t.voiceLabel;
+  document.getElementById('sectionCoreTitle').textContent = t.sectionCore;
+  document.getElementById('sectionCoreHint').textContent = t.hint;
+  document.getElementById('sectionSemiTitle').textContent = t.sectionSemi;
+  document.getElementById('sectionSemiHint').textContent = t.hint;
+  document.getElementById('footerNote').textContent = t.footer;
+  updateVoiceStatus(dutchVoices.length > 0);
+
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+
+  renderCoreConjugationTable();
+  renderCore();
+  renderSemi();
+}
+
+document.getElementById('langButtons').addEventListener('click', e => {
+  const btn = e.target.closest('.lang-btn');
+  if(!btn) return;
+  applyLang(btn.dataset.lang);
+});
+
+applyLang('zh');
+</script>
+</body>
+</html>
